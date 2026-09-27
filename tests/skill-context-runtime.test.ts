@@ -74,9 +74,10 @@ test("bundled Skill renders Chinese PNG and data sidecars outside the repository
     const latestPath=path.join(snapshotDir,"latest.json"),json=JSON.stringify(snapshot);
     await writeFile(latestPath,json);
     await writeFile(path.join(snapshotDir,"latest-manifest.json"),JSON.stringify({exportId:snapshot.source.exportId,checksumScope:"latest-json-file",checksumSha256:createHash("sha256").update(json).digest("hex"),latestPath,snapshotPath:latestPath,writtenAt:new Date().toISOString()}));
-    const run=spawnSync(process.execPath,[path.join(temp,"skill/scripts/context.mjs"),"--refresh","none","--snapshot-dir",snapshotDir,"--map","local:city:Capital:3"],{cwd:temp,encoding:"utf8",env:{...process.env,CIV6_COPILOT_OFFLINE:"1"},timeout:30000,maxBuffer:4*1024*1024});
+    const run=spawnSync(process.execPath,[path.join(temp,"skill/scripts/context.mjs"),"--refresh","none","--snapshot-dir",snapshotDir,"--map","local:city:Capital:3","--map","local:coord:12,18:3"],{cwd:temp,encoding:"utf8",env:{...process.env,CIV6_COPILOT_OFFLINE:"1"},timeout:30000,maxBuffer:4*1024*1024});
     assert.equal(run.status,0,run.stderr+run.stdout);
-    const report=JSON.parse(run.stdout);assert.equal(report.status,"ready");assert.equal(report.mapViews.length,2);
+    const report=JSON.parse(run.stdout);assert.equal(report.status,"ready");assert.equal(report.mapViews.length,4);
+    assert.deepEqual(report.mapViews[2].focus,{kind:"coord",x:12,y:18});
     const v=report.mapViews[0];assert.equal((await readFile(v.image.path)).subarray(0,8).toString("hex"),"89504e470d0a1a0a");
     const data=JSON.parse(await readFile(v.dataPath,"utf8"));assert.equal(data.identity.exportId,report.identity.exportId);
   }finally{await rm(temp,{recursive:true,force:true});}

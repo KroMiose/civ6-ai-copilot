@@ -12,7 +12,7 @@ program
   .option("--raw", "Write the raw export to a file and return its path only.", false)
   .option("--adjacent-units", "Add odd-r adjacent tiles for the local player's units.", false)
   .option("--render-map <path>", "Write a player-visible hex SVG for this export.")
-  .option("--map <spec>", "Map view. Repeat. world | region[:city|unit|coord|selection:value[:radius]] | local[:...]. Region defaults to radius 8, local to 5, maximum 20.", collectList, [])
+  .option("--map <spec>", "Map view. Repeat. world | region[:city|unit|coord|selection:value[:radius]] | local[:...]. Region defaults to radius 8, local to 5, maximum 20.", (value: string, previous: string[]) => [...previous, value], [])
   .option("--platform <platform>", "Target platform: win32, darwin, or linux. Defaults to the current platform.")
   .option("--home <dir>", "Target user's home directory. Defaults to the current user's home.")
   .option("--civ6-user-data-dir <dir>", "Override the Civ6 user-data root.")

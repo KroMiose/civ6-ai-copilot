@@ -32,7 +32,7 @@ For later updates, copy this prompt:
 Please choose the highest-version release (including pre-releases) from https://github.com/KroMiose/civ6-ai-copilot/releases and update my civ6-ai-copilot Agent Skill and local helper tools. Validate the installation and tell me the installed version. The Mod and Skill must have the same compatVersion. If the Steam Workshop Mod has not updated yet, remind me to wait for the download and click Update Briefing in-game to create a new snapshot.
 ```
 
-When upgrading from `0.1.x` to the 0.3 protocol, update the Mod, Skill, and local tools together. Old snapshots cannot be used with the 0.3 protocol. `0.3.8` adds aligned map layers, remembered observations under fog, and a configurable tile limit. Update the Mod and the whole Skill folder. PNG rendering and a Chinese font are bundled; game icons are downloaded and cached on first use.
+When upgrading from `0.1.x` to the 0.3 protocol, update the Mod, Skill, and local tools together. Old snapshots cannot be used with the 0.3 protocol. `0.3.9` adds aligned map layers, remembered observations under fog, and a configurable tile limit. Update the Mod and the whole Skill folder. PNG rendering and a Chinese font are bundled; game icons are downloaded and cached on first use.
 
 ## First Use
 
@@ -97,4 +97,4 @@ If your multiplayer room restricts UI or utility Mods, follow the room rules fir
 
 - [Developer and maintainer docs](docs/README.md)
 
-Current pre-release version: `0.3.8`.
+Current pre-release version: `0.3.9`.
