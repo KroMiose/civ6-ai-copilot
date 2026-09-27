@@ -23,6 +23,7 @@ test("mod package validator accepts the repository mod source", async () => {
   assert.equal(validation.files.includes("civ6-ai-copilot.modinfo"), true);
   assert.equal(validation.files.includes("thumbnail.png"), true);
   assert.equal(validation.files.includes("ui/civ6_ai_copilot.lua"), true);
+  assert.equal(validation.files.includes("ui/civ6_ai_copilot_config.lua"), true);
   assert.equal(validation.files.includes("ui/civ6_ai_copilot_decision_data.lua"), true);
   assert.equal(validation.files.includes("ui/civ6_ai_copilot.xml"), true);
   assert.equal(validation.files.includes("text/civ6-ai-copilot-text.xml"), true);
@@ -36,6 +37,7 @@ test("mod installer creates Civ6-compatible top-level mod folder", async () => {
     assert.equal(path.basename(result.targetDir), MOD_FOLDER_NAME);
     await stat(path.join(result.targetDir, "civ6-ai-copilot.modinfo"));
     await stat(path.join(result.targetDir, "ui", "civ6_ai_copilot.lua"));
+    await stat(path.join(result.targetDir, "ui", "civ6_ai_copilot_config.lua"));
     await stat(path.join(result.targetDir, "ui", "civ6_ai_copilot_decision_data.lua"));
     await stat(path.join(result.targetDir, "ui", "civ6_ai_copilot.xml"));
   } finally {

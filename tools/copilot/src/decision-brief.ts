@@ -1,3 +1,4 @@
+import { moduleCurrent } from "../../render-map/src/map-data.js";
 import { adjacentOwnUnits } from "./adjacent-units.js";
 
 export type GapKind = "confirmed-empty" | "not-collected" | "unavailable" | "not-applicable" | "truncated" | "partial" | "ambiguous";
@@ -32,8 +33,13 @@ export interface DecisionBrief {
     government?: string;
     equipped: Array<Record<string, unknown>>;
     canChangePolicies?: boolean;
+    available?: unknown[];
+    slots?: Record<string, unknown>;
   };
   economy: Record<string, unknown>;
+  governors?: Record<string, unknown>;
+  trade?: Record<string, unknown>;
+  cityStates?: Record<string, unknown>;
   resources: Array<Record<string, unknown>>;
   diplomacy: Array<Record<string, unknown>>;
   map: {
@@ -50,8 +56,8 @@ export interface DecisionBrief {
 
 export function buildDecisionBrief(snapshot: Record<string, any>): { brief: DecisionBrief; gaps: CoverageGap[] } {
   const localPlayerId = snapshot.localPlayer?.localPlayerId;
-  const cities = arrayOf(snapshot.cities);
-  const units = arrayOf(snapshot.units);
+  const cities = moduleCurrent(snapshot,"cities") ? arrayOf(snapshot.cities) : [];
+  const units = moduleCurrent(snapshot,"units") ? arrayOf(snapshot.units) : [];
   const ownUnits = units.filter((unit) => unit.ownerPlayerId === localPlayerId);
   const visibleUnits = units.filter((unit) => unit.ownerPlayerId !== localPlayerId);
   const gaps: CoverageGap[] = [
@@ -90,9 +96,9 @@ export function buildDecisionBrief(snapshot: Record<string, any>): { brief: Deci
         civilization: text(snapshot.localPlayer?.civilizationType)
       },
       counts: {
-        cities: `${cities.length}/${cities.length}`,
-        ownUnits: `${ownUnits.length}/${ownUnits.length}`,
-        visibleForeignUnits: `${visibleUnits.length} 当前可见，未看见的单位不在此列`
+        cities: moduleCurrent(snapshot,"cities") ? `${cities.length}/${cities.length}` : "未知",
+        ownUnits: moduleCurrent(snapshot,"units") ? `${ownUnits.length}/${ownUnits.length}` : "未知",
+        visibleForeignUnits: moduleCurrent(snapshot,"units") ? `${visibleUnits.length} 当前可见，未看见的单位不在此列` : "未知"
       },
       cities: cities.map(cityRow),
       units: {
@@ -106,8 +112,13 @@ export function buildDecisionBrief(snapshot: Record<string, any>): { brief: Deci
       policies: {
         government: text(snapshot.government?.currentGovernment?.name) ?? text(snapshot.government?.currentGovernment?.type),
         equipped,
-        canChangePolicies: snapshot.government?.canChangePolicies === true
+        available: snapshot.government?.availablePolicies,
+        slots: snapshot.government?.policySlots,
+        canChangePolicies: typeof snapshot.government?.canChangePolicies === "boolean" ? snapshot.government.canChangePolicies : undefined
       },
+      governors: moduleCurrent(snapshot,"governors") ? snapshot.governors : undefined,
+      trade: moduleCurrent(snapshot,"trade") ? snapshot.trade : undefined,
+      cityStates: moduleCurrent(snapshot,"cityStates") ? snapshot.cityStates : undefined,
       economy: pickNumbers(snapshot.economy, ["goldBalance", "goldPerTurn", "faithBalance", "faithPerTurn", "sciencePerTurn", "culturePerTurn"]),
       resources: arrayOf(snapshot.resources?.items).map((item) => ({ id: item.type, name: item.name, amount: item.amount })),
       diplomacy: arrayOf(snapshot.diplomacy?.metPlayers).map((player) => ({
@@ -236,7 +247,7 @@ function unitRow(snapshot: Record<string, any>, unit: Record<string, any>, own: 
   return row;
 }
 
-export function describeOwner(playerId: unknown, snapshot: Record<string, any> | undefined): { playerId: unknown; kind: "own" | "major" | "not-major"; name?: string } {
+export function describeOwner(playerId: unknown, snapshot: Record<string, any> | undefined): { playerId: unknown; kind: "own" | "major" | "city-state" | "unknown"; name?: string } {
   if (snapshot && playerId === snapshot.localPlayer?.localPlayerId) {
     return { playerId, kind: "own", name: text(snapshot.localPlayer?.civilizationType) };
   }
@@ -244,7 +255,8 @@ export function describeOwner(playerId: unknown, snapshot: Record<string, any> |
   if (met) {
     return { playerId, kind: "major", name: text(met.civilizationType) ?? text(met.leaderType) };
   }
-  return { playerId, kind: "not-major" };
+  const state = snapshot?.cityStates?.availability === "available" ? arrayOf(snapshot.cityStates.cityStates).find(p=>p.playerId===playerId) : undefined;
+  return state ? {playerId,kind:"city-state",name:text(state.name)} : { playerId, kind: "unknown" };
 }
 
 function upgradeCostMeaning(value: unknown): string {
@@ -258,7 +270,9 @@ function progressionRow(value: Record<string, any> | undefined): Record<string, 
   return {
     current: value.current?.name ?? value.current?.type,
     progress: value.currentProgress,
-    cost: value.currentCost
+    cost: value.currentCost,
+    available: value.available,
+    boosts: value.boosts
   };
 }
 

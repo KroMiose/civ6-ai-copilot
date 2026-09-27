@@ -1,6 +1,7 @@
 import { cp } from "node:fs/promises";
 import { build } from "esbuild";
 
+await cp("node_modules/@resvg/resvg-wasm/index_bg.wasm", "skill/assets/render/resvg.wasm");
 await cp("project-version.json", "skill/project-version.json");
 await build({
   entryPoints: ["tools/copilot/src/context-cli.ts"],

@@ -32,7 +32,7 @@ For later updates, copy this prompt:
 Please choose the highest-version release (including pre-releases) from https://github.com/KroMiose/civ6-ai-copilot/releases and update my civ6-ai-copilot Agent Skill and local helper tools. Validate the installation and tell me the installed version. The Mod and Skill must have the same compatVersion. If the Steam Workshop Mod has not updated yet, remind me to wait for the download and click Update Briefing in-game to create a new snapshot.
 ```
 
-When upgrading from `0.1.x` to the 0.3 protocol, update the Mod, Skill, and local tools together. Old snapshots cannot be used with the 0.3 protocol. `0.3.7` adds levy, readable session info, and a world index, so install the Mod from this release. Replace the whole skill folder as well. Steam Workshop is not updated in this release.
+When upgrading from `0.1.x` to the 0.3 protocol, update the Mod, Skill, and local tools together. Old snapshots cannot be used with the 0.3 protocol. `0.3.8` adds aligned map layers, remembered observations under fog, and a configurable tile limit. Update the Mod and the whole Skill folder. PNG rendering and a Chinese font are bundled; game icons are downloaded and cached on first use.
 
 ## First Use
 
@@ -73,6 +73,18 @@ Is the coast east of my capital, the river area, or the small southern island go
 
 The agent will explain which information is missing and how that limits its answer. Return to Civ6 and click **Update Briefing** to refresh the full briefing, including the visible map, your cities and units, governors, trade routes, and met city-states. **Auto-update each turn** is off by default; when enabled, it refreshes the same information at the start of each local-player turn.
 
+## Map export limit
+
+The development build defaults to the current map's total tile count and collects the explored area available to the local player. Edit `ui/civ6_ai_copilot_config.lua` in the installed Mod:
+
+```lua
+Civ6CopilotConfig = {
+  mapTileLimit = 0  -- 0: total map tiles; positive integer: custom limit, e.g. 4096
+}
+```
+
+Reload the game after editing. Manual and automatic updates share this setting. Values above the map's total tile count are capped to that count.
+
 ## Multiplayer
 
 If your multiplayer room restricts UI or utility Mods, follow the room rules first. This project is for turn planning assistance, not cheating.
@@ -85,4 +97,4 @@ If your multiplayer room restricts UI or utility Mods, follow the room rules fir
 
 - [Developer and maintainer docs](docs/README.md)
 
-Current pre-release version: `0.3.7`.
+Current pre-release version: `0.3.8`.

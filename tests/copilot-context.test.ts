@@ -6,6 +6,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { runCopilotContext } from "../tools/copilot/src/context.js";
 
+process.env.CIV6_COPILOT_OFFLINE = "1";
+
 const fixturePath = path.resolve("tests/fixtures/minimal-player-visible.snapshot.json");
 
 test("context returns a decision brief instead of the raw export", async () => {
@@ -237,3 +239,17 @@ async function mkdirLatest(outputDir: string, snapshot: Record<string, unknown>,
     "utf8"
   );
 }
+
+test("brief preserves unknown permissions and counts while including collected decision options",async()=>{
+  const {buildDecisionBrief}=await import("../tools/copilot/src/decision-brief.js");
+  const snapshot=JSON.parse(await readFile(fixturePath,"utf8"));
+  delete snapshot.government.canChangePolicies;
+  snapshot.modules=snapshot.modules.filter((m:string)=>m!=="units");
+  const {brief}=buildDecisionBrief(snapshot);
+  assert.equal(brief.policies.canChangePolicies,undefined);
+  assert.equal(brief.counts.ownUnits,"未知");
+  assert.equal(brief.units.own.length,0);
+  assert.ok(brief.policies.available?.length);
+  assert.ok(brief.research.tech?.available);
+  assert.ok(brief.trade?.routes);
+});

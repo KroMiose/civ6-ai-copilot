@@ -66,7 +66,7 @@ export async function renderSnapshotMapObject(snapshot: SnapshotLike, options: R
   const layout = createHexLayout(bounds, tileSize);
   const padding = 24;
   const headerHeight = 54;
-  const legendHeight = options.level ? 78 : 140;
+  const legendHeight = 78;
   const width = Math.max(options.level === "world" ? 360 : 520, Math.ceil(layout.mapWidth + padding * 2));
   const height = Math.max(options.level ? 180 : 260, Math.ceil(headerHeight + layout.mapHeight + padding + legendHeight));
   const cityById = new Map(cities.map((city) => [city.id, city]));
@@ -93,15 +93,16 @@ export async function renderSnapshotMapObject(snapshot: SnapshotLike, options: R
   const tileLabels = options.level === "world"
     ? ""
     : tiles.map((tile) => renderTileLabel(tile, cityById, bounds, layout, padding, headerHeight, options.level)).join("\n");
-  const title = `civ6-ai-copilot ${options.level ?? "visible"} map turn ${snapshot.session?.gameTurn ?? "?"}`;
+  const viewName = options.level === "world" ? "世界" : options.level === "region" ? "区域" : options.level === "local" ? "局部" : "地图";
+  const title = `${viewName} · 第 ${snapshot.session?.gameTurn ?? "?"} 回合`;
 
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(title)}">
   <title>${escapeXml(title)}</title>
-  <desc>Player-visible hex map generated from civ6-ai-copilot snapshot. Hidden, unrevealed, unknown, or unexported data is not rendered.</desc>
+  <desc>Player-visible hex map.</desc>
   <rect x="0" y="0" width="${width}" height="${height}" fill="#f8f7f2"/>
   <text x="${padding}" y="22" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#1f2933">${escapeXml(title)}</text>
-  <text x="${padding}" y="42" font-family="Arial, sans-serif" font-size="11" fill="#52606d">visibility=${escapeXml(snapshot.source?.visibilityMode ?? "unknown")} · tiles=${tiles.length} · cities=${cities.length} · units=${units.length}</text>
+  <text x="${padding}" y="42" font-family="Arial, sans-serif" font-size="11" fill="#52606d">地块 ${tiles.length} · 城市 ${cities.length} · 单位 ${units.length}</text>
   <g id="tiles">
 ${indent(tileElements, 4)}
 ${indent(coordinateOnlyTiles, 4)}
@@ -269,15 +270,13 @@ function renderUnit(unit: UnitLike, bounds: Bounds, layout: HexLayout, padding: 
 
 function renderLegend(x: number, y: number): string {
   return `<g id="legend">
-  <text x="${x}" y="${y}" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#1f2933">Legend</text>
-  <polygon points="${hexPoints(x + 9, y + 22, 8)}" fill="#a7d489" stroke="#243b53"/><text x="${x + 24}" y="${y + 26}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">currently visible</text>
-  <polygon points="${hexPoints(x + 142, y + 22, 8)}" fill="#d7d2c8" stroke="#9fb3c8" opacity="0.62"/><text x="${x + 157}" y="${y + 26}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">revealed only</text>
-  <circle cx="${x + 248}" cy="${y + 22}" r="7" fill="#f7c948" stroke="#8d2b0b"/><text x="${x + 262}" y="${y + 26}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">city</text>
-  <circle cx="${x + 9}" cy="${y + 48}" r="7" fill="#2f80ed" stroke="#102a43"/><text x="${x + 24}" y="${y + 52}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">own unit</text>
-  <circle cx="${x + 100}" cy="${y + 48}" r="7" fill="#d64545" stroke="#102a43"/><text x="${x + 114}" y="${y + 52}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">visible foreign unit</text>
-  <polygon points="${hexPoints(x + 248, y + 48, 8)}" fill="none" stroke="#6b7280" stroke-dasharray="3 3"/><text x="${x + 263}" y="${y + 52}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">coordinate only</text>
-  <text x="${x}" y="${y + 78}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">resource labels use compact codes; tile title/data-resource-type stores RESOURCE_*</text>
-  <text x="${x}" y="${y + 96}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">unrendered = unknown, unrevealed, or not exported</text>
+  <text x="${x}" y="${y}" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#1f2933">图例</text>
+  <polygon points="${hexPoints(x + 9, y + 22, 8)}" fill="#a7d489" stroke="#243b53"/><text x="${x + 24}" y="${y + 26}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">视野</text>
+  <polygon points="${hexPoints(x + 142, y + 22, 8)}" fill="#d7d2c8" stroke="#9fb3c8" opacity="0.62"/><text x="${x + 157}" y="${y + 26}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">迷雾</text>
+  <circle cx="${x + 248}" cy="${y + 22}" r="7" fill="#f7c948" stroke="#8d2b0b"/><text x="${x + 262}" y="${y + 26}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">城市</text>
+  <circle cx="${x + 9}" cy="${y + 48}" r="7" fill="#2f80ed" stroke="#102a43"/><text x="${x + 24}" y="${y + 52}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">己方单位</text>
+  <circle cx="${x + 142}" cy="${y + 48}" r="7" fill="#d64545" stroke="#102a43"/><text x="${x + 157}" y="${y + 52}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">外方单位</text>
+  <polygon points="${hexPoints(x + 248, y + 48, 8)}" fill="none" stroke="#6b7280" stroke-dasharray="3 3"/><text x="${x + 263}" y="${y + 52}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">缺测</text>
 </g>`;
 }
 

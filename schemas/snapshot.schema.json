@@ -287,6 +287,138 @@
     }
   },
   "$defs": {
+  "mapFieldStatus": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "ownerPlayerId": {
+        "enum": [
+          "known",
+          "empty",
+          "unknown"
+        ]
+      },
+      "featureType": {
+        "enum": [
+          "known",
+          "empty",
+          "unknown"
+        ]
+      },
+      "resourceType": {
+        "enum": [
+          "known",
+          "empty",
+          "unknown"
+        ]
+      },
+      "improvementType": {
+        "enum": [
+          "known",
+          "empty",
+          "unknown"
+        ]
+      },
+      "routeType": {
+        "enum": [
+          "known",
+          "empty",
+          "unknown"
+        ]
+      },
+      "districtType": {
+        "enum": [
+          "known",
+          "empty",
+          "unknown"
+        ]
+      }
+    }
+  },
+  "mapKnowledge": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "sessionId",
+      "localPlayerId",
+      "width",
+      "height",
+      "tiles"
+    ],
+    "properties": {
+      "sessionId": {
+        "type": "string"
+      },
+      "localPlayerId": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "width": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "height": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "wrapX": {
+        "type": "boolean"
+      },
+      "wrapY": {
+        "type": "boolean"
+      },
+      "tiles": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y",
+            "fieldStatus"
+          ],
+          "properties": {
+            "x": {
+              "type": "integer"
+            },
+            "y": {
+              "type": "integer"
+            },
+            "fieldStatus": {
+              "$ref": "#/$defs/mapFieldStatus"
+            },
+            "lastObserved": {
+              "type": "object",
+              "required": [
+                "observedTurn",
+                "observedAt",
+                "facts",
+                "fieldStatus"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "observedTurn": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "observedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "facts": {
+                  "$ref": "#/$defs/tile"
+                },
+                "fieldStatus": {
+                  "$ref": "#/$defs/mapFieldStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+
     "sourceKind": { "type": "string", "enum": ["lua-api", "ui-derived", "gameinfo-static", "inferred", "fixture"] },
     "visibilityKind": { "type": "string", "enum": ["own", "visible-now", "revealed", "public-known", "player-visible"] },
     "confidenceKind": { "type": "string", "enum": ["confirmed", "inferred", "low"] },

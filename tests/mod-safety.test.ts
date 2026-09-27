@@ -336,13 +336,13 @@ test("mod Lua only reads optional modules when selective sync requested them", a
 test("mod Lua exports map visibility scope and truncation metadata", async () => {
   const lua = await readFile(modLuaPath, "utf8");
 
-  assert.match(lua, /local VISIBLE_MAP_TILE_LIMIT = 1024/);
+  assert.match(lua, /resolveMapTileLimit/);
   assert.match(lua, /local function createVisibleMapCollector\(localPlayerId\)/);
   assert.match(lua, /self\.revealedTileCount = self\.revealedTileCount \+ 1/);
-  assert.match(lua, /if #self\.selectedCoords >= VISIBLE_MAP_TILE_LIMIT then/);
+  assert.match(lua, /if #self\.selectedCoords >= self\.tileLimit then/);
   assert.match(lua, /self\.truncated = self\.revealedTileCount > #self\.selectedCoords/);
   assert.match(lua, /scope = "player-visible-revealed"/);
-  assert.match(lua, /tileLimit = VISIBLE_MAP_TILE_LIMIT/);
+  assert.match(lua, /tileLimit = self\.tileLimit/);
   assert.match(lua, /revealedTileCount = self\.revealedTileCount/);
   assert.match(lua, /startSyncJob\("visible-map"/);
   assert.match(lua, /"manual-visible-map"/);
@@ -385,7 +385,7 @@ test("mod Lua exports visible map terrain and feature names instead of raw index
 test("mod Lua exports planning fields for map movement and district placement", async () => {
   const lua = await readFile(modLuaPath, "utf8");
 
-  assert.match(lua, /local function enrichTilePlanningFields\(tile, plot\)/);
+  assert.match(lua, /local function enrichTilePlanningFields\(tile, plot, fieldStatus\)/);
   assert.match(lua, /tile\.riverEdges = riverEdges/);
   assert.match(lua, /tile\.cliffEdges = cliffEdges/);
   assert.match(lua, /setOptionalBoolean\(tile, "isFreshWater", plot, "IsFreshWater"\)/);
@@ -395,7 +395,7 @@ test("mod Lua exports planning fields for map movement and district placement", 
   assert.match(lua, /plotIndexedType\(plot, "GetRouteType", "Routes", "RouteType"\)/);
   assert.match(lua, /plotIndexedType\(plot, "GetDistrictType", "Districts", "DistrictType"\)/);
   assert.match(lua, /plotYields\(plot\)/);
-  assert.match(lua, /enrichTilePlanningFields\(tile, plot\)/);
+  assert.match(lua, /enrichTilePlanningFields\(tile, plot, fieldStatus\)/);
 });
 
 test("mod Lua resolves city production hashes to stable GameInfo identifiers", async () => {

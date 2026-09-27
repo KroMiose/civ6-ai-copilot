@@ -1,7 +1,7 @@
 ---
 name: civ6-ai-copilot
 description: 读取 Civilization VI civ6-ai-copilot Mod 最后一次成功汇总的本地玩家可见战情。按清单选择模块，为发展、城市、科技、市政、政策、军事、海军、定居和多人公平问题提供建议。
-version: 0.3.7
+version: 0.3.8
 compatVersion: "0.3"
 ---
 
@@ -17,7 +17,7 @@ compatVersion: "0.3"
 node scripts/context.mjs
 ```
 
-需要看地时再要图，需要一座城或一个单位的明细时再展开。一次综合问答最多再加一张图或一次展开，并核对 `exportId` 相同。
+需要看地时再要图，需要一座城或一个单位的明细时再展开。按问题选择图层、页码和实体明细，并核对 `exportId` 相同。
 
 ```bash
 node scripts/context.mjs --map world
@@ -41,11 +41,21 @@ node scripts/context.mjs --map local:coord:12,18:9 --map world
 
 | 层级 | 用来判断 | 图上的重点 |
 | --- | --- | --- |
-| `world` | 位置、文明、军队和资源大局 | 地貌、海岸、山脉、河流、归属、城市、单位、战略和奢侈资源。不画单格产出 |
-| `region` | 一片区域、战线、城市圈 | 地貌、特征、淡水、资源名称、改良、区域、人口。不画每格产出 |
-| `local` | 这一步、这一城、这一格 | 产出、吸引力、河流边、悬崖、建筑、生产和己方单位移动力 |
+| `world` | 世界位置、文明、城市、可见军队和资源 | 地形底色、山脉、河流、边界、文明色和全局编号 |
+| `region` / `local` · `yields` | 产出、地貌、水源、资源 | 六项游戏产出图标和数值、资源图标、地块归属 |
+| `region` / `local` · `operations` | 设施、区域、同格单位和战线 | 游戏设施图标、单位与所属文明、伤害和移动力 |
 
-圆心写成 `city:名称或id`、`unit:名称或id`、`coord:x,y` 或 `selection`。半径接在最后，例如 `local:city:首都:7`。打开返回的 `mapViews[].image.path`（PNG）。`places` 是这一层的索引。指定了 `--map` 时，结果不再附带整份 `visibleMap`；只有你另外传入 `--module visibleMap` 才会带上全部地块。
+圆心写成 `city:名称或id`、`unit:名称或id`、`coord:x,y` 或 `selection`。半径接在最后，例如 `local:city:首都:3`。局部和区域请求同时返回产出、设施与单位两层。范围大时自动分页，按 `page` 和 `layer` 选择，格子大小保持可读，分页不削减请求范围。
+
+打开 `mapViews[].image.path`（PNG）。PNG 和 `svgPath` 来自同一份图形。`places` 提供编号索引；`dataPath` 是该页精确数据，包含地块全部已知字段、所有同格单位、城市明细、玩家和图标来源。需要图中省略的单位、城市或数值时读相应 `dataPath`，核对其中 `identity` 与本次 `exportId`。不要把图上最多三个单位图标或有限侧栏当成全部数量。指定 `--map` 后默认不内联整份 `visibleMap`。
+
+图例始终随图输出。P# 是玩家，C# 是城市，U# 是己方单位，V# 是可见外方单位。格顶徽记表示地块所属文明，单位角标表示单位所属文明，两者分别读取。玩家编号未能匹配公开身份时保持未知。
+
+`0` 是已观测零值，`∅` 是已确认空，`?` 是未知。迷雾分为已有历史记录和仅知坐标两种；有历史记录时保留地形与产出，并用斜纹和 T# 标出上次观测回合。历史归属、设施和产出可能变化，不能直接当成本回合事实。未探索和缺测有不同底纹；旧版截断快照里的空缺不会推断成未探索。
+
+Mod 只记住本次载入以后真正观测到的信息；刚加载时的迷雾可能只有坐标。回退回合或切换本地玩家会清空历史。旧快照不补造历史或零产出。
+
+首次生成图时，工具只查询所需游戏类型的公开图标名称，下载后校验并缓存。`CIV6_COPILOT_OFFLINE=1` 禁用网络；`CIV6_COPILOT_ICON_CACHE` 可指定缓存目录。缺少图标时使用名称缩写，缺口写入结果。
 
 坐标只用于核对。面向玩家用相对方向和可见锚点，例如「勇士右上方的盐」。邻接规则见 `references/snapshot-schema.md`。
 
@@ -65,6 +75,6 @@ node scripts/context.mjs --map local:coord:12,18:9 --map world
 
 ## 安装
 
-更新时只替换整个技能目录。分析程序在 `scripts/context-runtime.mjs`，和 `SKILL.md` 是同一份版本。不要再用另一个旧工具目录里的校验器核对版本。安装细节见 `references/mod-usage-guide.md`。
+更新时只替换整个技能目录。分析程序在 `scripts/context-runtime.mjs`，和 `SKILL.md`、`assets/render/` 的 WASM 渲染器及中文字体一起分发。不要再用另一个旧工具目录里的校验器核对版本。安装细节见 `references/mod-usage-guide.md`。
 
 `npm run copilot`、handoff 和 doctor 只用于排障和跨机流程，不是日常步骤。

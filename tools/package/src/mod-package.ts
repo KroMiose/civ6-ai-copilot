@@ -72,6 +72,7 @@ const requiredFiles = [
   "thumbnail.png",
   "ui/civ6_ai_copilot.xml",
   "ui/civ6_ai_copilot.lua",
+  "ui/civ6_ai_copilot_config.lua",
   "ui/civ6_ai_copilot_decision_data.lua",
   "text/civ6-ai-copilot-text.xml"
 ];
@@ -80,12 +81,13 @@ const modInfoFilesSectionEntries = [
   "thumbnail.png",
   "ui/civ6_ai_copilot.xml",
   "ui/civ6_ai_copilot.lua",
+  "ui/civ6_ai_copilot_config.lua",
   "ui/civ6_ai_copilot_decision_data.lua",
   "text/civ6-ai-copilot-text.xml"
 ];
 
 const allowedInGameActions = new Set(["UpdateText", "AddUserInterfaces", "ImportFiles"]);
-const allowedImportFiles = new Set(["ui/civ6_ai_copilot.lua", "ui/civ6_ai_copilot_decision_data.lua"]);
+const allowedImportFiles = new Set(["ui/civ6_ai_copilot.lua", "ui/civ6_ai_copilot_config.lua", "ui/civ6_ai_copilot_decision_data.lua"]);
 const luaContextBasenamePattern = /^[A-Za-z][A-Za-z0-9_]*$/;
 const gameplayActionTags = [
   "UpdateDatabase",

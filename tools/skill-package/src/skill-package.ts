@@ -68,6 +68,10 @@ const requiredFiles = [
   "scripts/suggest-sync.mjs",
   "scripts/context.mjs",
   "scripts/context-runtime.mjs",
+  "assets/render/resvg.wasm",
+  "assets/render/NotoSansCJKsc-Regular.otf",
+  "assets/render/OFL.txt",
+  "assets/render/resvg-LICENSE.txt",
   "project-version.json"
 ];
 

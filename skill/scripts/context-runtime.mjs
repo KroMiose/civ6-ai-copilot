@@ -684,8 +684,8 @@ var require_option = __commonJS({
        * @param {(string | string[])} names
        * @return {Option}
        */
-      conflicts(names) {
-        this.conflictsWith = this.conflictsWith.concat(names);
+      conflicts(names2) {
+        this.conflictsWith = this.conflictsWith.concat(names2);
         return this;
       }
       /**
@@ -968,7 +968,7 @@ var require_command = __commonJS({
   "node_modules/commander/lib/command.js"(exports) {
     var EventEmitter = __require("node:events").EventEmitter;
     var childProcess = __require("node:child_process");
-    var path6 = __require("node:path");
+    var path7 = __require("node:path");
     var fs = __require("node:fs");
     var process2 = __require("node:process");
     var { Argument: Argument2, humanReadableArgName } = require_argument();
@@ -1258,8 +1258,8 @@ var require_command = __commonJS({
        * @param {string} names
        * @return {Command} `this` command for chaining
        */
-      arguments(names) {
-        names.trim().split(/ +/).forEach((detail) => {
+      arguments(names2) {
+        names2.trim().split(/ +/).forEach((detail) => {
           this.argument(detail);
         });
         return this;
@@ -1901,9 +1901,9 @@ Expecting one of '${allowedValues.join("', '")}'`);
         let launchWithNode = false;
         const sourceExt = [".js", ".ts", ".tsx", ".mjs", ".cjs"];
         function findFile(baseDir, baseName) {
-          const localBin = path6.resolve(baseDir, baseName);
+          const localBin = path7.resolve(baseDir, baseName);
           if (fs.existsSync(localBin)) return localBin;
-          if (sourceExt.includes(path6.extname(baseName))) return void 0;
+          if (sourceExt.includes(path7.extname(baseName))) return void 0;
           const foundExt = sourceExt.find(
             (ext) => fs.existsSync(`${localBin}${ext}`)
           );
@@ -1921,17 +1921,17 @@ Expecting one of '${allowedValues.join("', '")}'`);
           } catch (err) {
             resolvedScriptPath = this._scriptPath;
           }
-          executableDir = path6.resolve(
-            path6.dirname(resolvedScriptPath),
+          executableDir = path7.resolve(
+            path7.dirname(resolvedScriptPath),
             executableDir
           );
         }
         if (executableDir) {
           let localFile = findFile(executableDir, executableFile);
           if (!localFile && !subcommand._executableFile && this._scriptPath) {
-            const legacyName = path6.basename(
+            const legacyName = path7.basename(
               this._scriptPath,
-              path6.extname(this._scriptPath)
+              path7.extname(this._scriptPath)
             );
             if (legacyName !== this._name) {
               localFile = findFile(
@@ -1942,7 +1942,7 @@ Expecting one of '${allowedValues.join("', '")}'`);
           }
           executableFile = localFile || executableFile;
         }
-        launchWithNode = sourceExt.includes(path6.extname(executableFile));
+        launchWithNode = sourceExt.includes(path7.extname(executableFile));
         let proc;
         if (process2.platform !== "win32") {
           if (launchWithNode) {
@@ -2782,7 +2782,7 @@ Expecting one of '${allowedValues.join("', '")}'`);
        * @return {Command}
        */
       nameFromFilename(filename) {
-        this._name = path6.basename(filename, path6.extname(filename));
+        this._name = path7.basename(filename, path7.extname(filename));
         return this;
       }
       /**
@@ -2796,9 +2796,9 @@ Expecting one of '${allowedValues.join("', '")}'`);
        * @param {string} [path]
        * @return {(string|null|Command)}
        */
-      executableDir(path7) {
-        if (path7 === void 0) return this._executableDir;
-        this._executableDir = path7;
+      executableDir(path8) {
+        if (path8 === void 0) return this._executableDir;
+        this._executableDir = path8;
         return this;
       }
       /**
@@ -3076,10 +3076,10 @@ var require_code = __commonJS({
       }
       get names() {
         var _a;
-        return (_a = this._names) !== null && _a !== void 0 ? _a : this._names = this._items.reduce((names, c) => {
+        return (_a = this._names) !== null && _a !== void 0 ? _a : this._names = this._items.reduce((names2, c) => {
           if (c instanceof Name)
-            names[c.str] = (names[c.str] || 0) + 1;
-          return names;
+            names2[c.str] = (names2[c.str] || 0) + 1;
+          return names2;
         }, {});
       }
     };
@@ -3405,11 +3405,11 @@ var require_codegen = __commonJS({
         const rhs = this.rhs === void 0 ? "" : ` = ${this.rhs}`;
         return `${varKind} ${this.name}${rhs};` + _n;
       }
-      optimizeNames(names, constants) {
-        if (!names[this.name.str])
+      optimizeNames(names2, constants) {
+        if (!names2[this.name.str])
           return;
         if (this.rhs)
-          this.rhs = optimizeExpr(this.rhs, names, constants);
+          this.rhs = optimizeExpr(this.rhs, names2, constants);
         return this;
       }
       get names() {
@@ -3426,15 +3426,15 @@ var require_codegen = __commonJS({
       render({ _n }) {
         return `${this.lhs} = ${this.rhs};` + _n;
       }
-      optimizeNames(names, constants) {
-        if (this.lhs instanceof code_1.Name && !names[this.lhs.str] && !this.sideEffects)
+      optimizeNames(names2, constants) {
+        if (this.lhs instanceof code_1.Name && !names2[this.lhs.str] && !this.sideEffects)
           return;
-        this.rhs = optimizeExpr(this.rhs, names, constants);
+        this.rhs = optimizeExpr(this.rhs, names2, constants);
         return this;
       }
       get names() {
-        const names = this.lhs instanceof code_1.Name ? {} : { ...this.lhs.names };
-        return addExprNames(names, this.rhs);
+        const names2 = this.lhs instanceof code_1.Name ? {} : { ...this.lhs.names };
+        return addExprNames(names2, this.rhs);
       }
     };
     var AssignOp = class extends Assign {
@@ -3490,8 +3490,8 @@ var require_codegen = __commonJS({
       optimizeNodes() {
         return `${this.code}` ? this : void 0;
       }
-      optimizeNames(names, constants) {
-        this.code = optimizeExpr(this.code, names, constants);
+      optimizeNames(names2, constants) {
+        this.code = optimizeExpr(this.code, names2, constants);
         return this;
       }
       get names() {
@@ -3520,20 +3520,20 @@ var require_codegen = __commonJS({
         }
         return nodes.length > 0 ? this : void 0;
       }
-      optimizeNames(names, constants) {
+      optimizeNames(names2, constants) {
         const { nodes } = this;
         let i = nodes.length;
         while (i--) {
           const n = nodes[i];
-          if (n.optimizeNames(names, constants))
+          if (n.optimizeNames(names2, constants))
             continue;
-          subtractNames(names, n.names);
+          subtractNames(names2, n.names);
           nodes.splice(i, 1);
         }
         return nodes.length > 0 ? this : void 0;
       }
       get names() {
-        return this.nodes.reduce((names, n) => addNames(names, n.names), {});
+        return this.nodes.reduce((names2, n) => addNames(names2, n.names), {});
       }
     };
     var BlockNode = class extends ParentNode {
@@ -3578,20 +3578,20 @@ var require_codegen = __commonJS({
           return void 0;
         return this;
       }
-      optimizeNames(names, constants) {
+      optimizeNames(names2, constants) {
         var _a;
-        this.else = (_a = this.else) === null || _a === void 0 ? void 0 : _a.optimizeNames(names, constants);
-        if (!(super.optimizeNames(names, constants) || this.else))
+        this.else = (_a = this.else) === null || _a === void 0 ? void 0 : _a.optimizeNames(names2, constants);
+        if (!(super.optimizeNames(names2, constants) || this.else))
           return;
-        this.condition = optimizeExpr(this.condition, names, constants);
+        this.condition = optimizeExpr(this.condition, names2, constants);
         return this;
       }
       get names() {
-        const names = super.names;
-        addExprNames(names, this.condition);
+        const names2 = super.names;
+        addExprNames(names2, this.condition);
         if (this.else)
-          addNames(names, this.else.names);
-        return names;
+          addNames(names2, this.else.names);
+        return names2;
       }
     };
     If.kind = "if";
@@ -3606,10 +3606,10 @@ var require_codegen = __commonJS({
       render(opts) {
         return `for(${this.iteration})` + super.render(opts);
       }
-      optimizeNames(names, constants) {
-        if (!super.optimizeNames(names, constants))
+      optimizeNames(names2, constants) {
+        if (!super.optimizeNames(names2, constants))
           return;
-        this.iteration = optimizeExpr(this.iteration, names, constants);
+        this.iteration = optimizeExpr(this.iteration, names2, constants);
         return this;
       }
       get names() {
@@ -3630,8 +3630,8 @@ var require_codegen = __commonJS({
         return `for(${varKind} ${name}=${from}; ${name}<${to}; ${name}++)` + super.render(opts);
       }
       get names() {
-        const names = addExprNames(super.names, this.from);
-        return addExprNames(names, this.to);
+        const names2 = addExprNames(super.names, this.from);
+        return addExprNames(names2, this.to);
       }
     };
     var ForIter = class extends For {
@@ -3645,10 +3645,10 @@ var require_codegen = __commonJS({
       render(opts) {
         return `for(${this.varKind} ${this.name} ${this.loop} ${this.iterable})` + super.render(opts);
       }
-      optimizeNames(names, constants) {
-        if (!super.optimizeNames(names, constants))
+      optimizeNames(names2, constants) {
+        if (!super.optimizeNames(names2, constants))
           return;
-        this.iterable = optimizeExpr(this.iterable, names, constants);
+        this.iterable = optimizeExpr(this.iterable, names2, constants);
         return this;
       }
       get names() {
@@ -3690,20 +3690,20 @@ var require_codegen = __commonJS({
         (_b = this.finally) === null || _b === void 0 ? void 0 : _b.optimizeNodes();
         return this;
       }
-      optimizeNames(names, constants) {
+      optimizeNames(names2, constants) {
         var _a, _b;
-        super.optimizeNames(names, constants);
-        (_a = this.catch) === null || _a === void 0 ? void 0 : _a.optimizeNames(names, constants);
-        (_b = this.finally) === null || _b === void 0 ? void 0 : _b.optimizeNames(names, constants);
+        super.optimizeNames(names2, constants);
+        (_a = this.catch) === null || _a === void 0 ? void 0 : _a.optimizeNames(names2, constants);
+        (_b = this.finally) === null || _b === void 0 ? void 0 : _b.optimizeNames(names2, constants);
         return this;
       }
       get names() {
-        const names = super.names;
+        const names2 = super.names;
         if (this.catch)
-          addNames(names, this.catch.names);
+          addNames(names2, this.catch.names);
         if (this.finally)
-          addNames(names, this.finally.names);
-        return names;
+          addNames(names2, this.finally.names);
+        return names2;
       }
     };
     var Catch = class extends BlockNode {
@@ -3987,15 +3987,15 @@ var require_codegen = __commonJS({
       }
     };
     exports.CodeGen = CodeGen;
-    function addNames(names, from) {
+    function addNames(names2, from) {
       for (const n in from)
-        names[n] = (names[n] || 0) + (from[n] || 0);
-      return names;
+        names2[n] = (names2[n] || 0) + (from[n] || 0);
+      return names2;
     }
-    function addExprNames(names, from) {
-      return from instanceof code_1._CodeOrName ? addNames(names, from.names) : names;
+    function addExprNames(names2, from) {
+      return from instanceof code_1._CodeOrName ? addNames(names2, from.names) : names2;
     }
-    function optimizeExpr(expr, names, constants) {
+    function optimizeExpr(expr, names2, constants) {
       if (expr instanceof code_1.Name)
         return replaceName(expr);
       if (!canOptimize(expr))
@@ -4011,18 +4011,18 @@ var require_codegen = __commonJS({
       }, []));
       function replaceName(n) {
         const c = constants[n.str];
-        if (c === void 0 || names[n.str] !== 1)
+        if (c === void 0 || names2[n.str] !== 1)
           return n;
-        delete names[n.str];
+        delete names2[n.str];
         return c;
       }
       function canOptimize(e) {
-        return e instanceof code_1._Code && e._items.some((c) => c instanceof code_1.Name && names[c.str] === 1 && constants[c.str] !== void 0);
+        return e instanceof code_1._Code && e._items.some((c) => c instanceof code_1.Name && names2[c.str] === 1 && constants[c.str] !== void 0);
       }
     }
-    function subtractNames(names, from) {
+    function subtractNames(names2, from) {
       for (const n in from)
-        names[n] = (names[n] || 0) - (from[n] || 0);
+        names2[n] = (names2[n] || 0) - (from[n] || 0);
     }
     function not(x) {
       return typeof x == "boolean" || typeof x == "number" || x === null ? !x : (0, code_1._)`!${par(x)}`;
@@ -4220,7 +4220,7 @@ var require_names = __commonJS({
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
-    var names = {
+    var names2 = {
       // validation function arguments
       data: new codegen_1.Name("data"),
       // data passed to validation function
@@ -4249,7 +4249,7 @@ var require_names = __commonJS({
       jsonLen: new codegen_1.Name("jsonLen"),
       jsonPart: new codegen_1.Name("jsonPart")
     };
-    exports.default = names;
+    exports.default = names2;
   }
 });
 
@@ -6257,8 +6257,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path6) {
-      let input = path6;
+    function removeDotSegments(path7) {
+      let input = path7;
       const output = [];
       let nextSlash = -1;
       let len = 0;
@@ -6667,8 +6667,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path6 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path6 && path6 !== "/" ? path6 : void 0;
+        const path7 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path7 && path7 !== "/" ? path7 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -11036,9 +11036,9 @@ var {
 } = import_index.default;
 
 // tools/copilot/src/context.ts
-import { createHash as createHash3 } from "node:crypto";
-import { mkdir as mkdir4, readFile as readFile4, writeFile as writeFile4 } from "node:fs/promises";
-import path5 from "node:path";
+import { createHash as createHash5 } from "node:crypto";
+import { mkdir as mkdir5, readFile as readFile6, writeFile as writeFile5 } from "node:fs/promises";
+import path6 from "node:path";
 
 // tools/paths/src/civ6-paths.ts
 import os from "node:os";
@@ -11476,6 +11476,137 @@ var snapshot_schema_default = {
     }
   },
   $defs: {
+    mapFieldStatus: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        ownerPlayerId: {
+          enum: [
+            "known",
+            "empty",
+            "unknown"
+          ]
+        },
+        featureType: {
+          enum: [
+            "known",
+            "empty",
+            "unknown"
+          ]
+        },
+        resourceType: {
+          enum: [
+            "known",
+            "empty",
+            "unknown"
+          ]
+        },
+        improvementType: {
+          enum: [
+            "known",
+            "empty",
+            "unknown"
+          ]
+        },
+        routeType: {
+          enum: [
+            "known",
+            "empty",
+            "unknown"
+          ]
+        },
+        districtType: {
+          enum: [
+            "known",
+            "empty",
+            "unknown"
+          ]
+        }
+      }
+    },
+    mapKnowledge: {
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "sessionId",
+        "localPlayerId",
+        "width",
+        "height",
+        "tiles"
+      ],
+      properties: {
+        sessionId: {
+          type: "string"
+        },
+        localPlayerId: {
+          type: "integer",
+          minimum: 0
+        },
+        width: {
+          type: "integer",
+          minimum: 0
+        },
+        height: {
+          type: "integer",
+          minimum: 0
+        },
+        wrapX: {
+          type: "boolean"
+        },
+        wrapY: {
+          type: "boolean"
+        },
+        tiles: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: [
+              "x",
+              "y",
+              "fieldStatus"
+            ],
+            properties: {
+              x: {
+                type: "integer"
+              },
+              y: {
+                type: "integer"
+              },
+              fieldStatus: {
+                $ref: "#/$defs/mapFieldStatus"
+              },
+              lastObserved: {
+                type: "object",
+                required: [
+                  "observedTurn",
+                  "observedAt",
+                  "facts",
+                  "fieldStatus"
+                ],
+                additionalProperties: false,
+                properties: {
+                  observedTurn: {
+                    type: "integer",
+                    minimum: 0
+                  },
+                  observedAt: {
+                    type: "string",
+                    format: "date-time"
+                  },
+                  facts: {
+                    $ref: "#/$defs/tile"
+                  },
+                  fieldStatus: {
+                    $ref: "#/$defs/mapFieldStatus"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     sourceKind: { type: "string", enum: ["lua-api", "ui-derived", "gameinfo-static", "inferred", "fixture"] },
     visibilityKind: { type: "string", enum: ["own", "visible-now", "revealed", "public-known", "player-visible"] },
     confidenceKind: { type: "string", enum: ["confirmed", "inferred", "low"] },
@@ -11906,6 +12037,59 @@ function runFairnessChecks(snapshot) {
   }
   const visibleMap = asRecord(root.visibleMap);
   const tiles = Array.isArray(visibleMap?.tiles) ? visibleMap.tiles : [];
+  const mapKnowledge = asRecord(asRecord(root.extensions)?.mapKnowledge);
+  if (mapKnowledge) {
+    const session = asRecord(root.session);
+    if (mapKnowledge.sessionId !== session?.sessionId || mapKnowledge.localPlayerId !== localPlayerId) {
+      issues.push({ path: "$.extensions.mapKnowledge", message: "map observations must belong to this player and load session" });
+    }
+    const current = new Map(tiles.map((t) => {
+      const r = asRecord(t);
+      return [`${r?.x},${r?.y}`, r];
+    }));
+    const seen = /* @__PURE__ */ new Set();
+    const records2 = Array.isArray(mapKnowledge.tiles) ? mapKnowledge.tiles : [];
+    for (const [index, item] of records2.entries()) {
+      const row = asRecord(item);
+      const key = `${row?.x},${row?.y}`;
+      const tile = current.get(key);
+      const at = `$.extensions.mapKnowledge.tiles[${index}]`;
+      if (!tile || tile.revealed !== true || seen.has(key)) {
+        issues.push({ path: at, message: "observation records must uniquely match exported revealed tiles" });
+      }
+      seen.add(key);
+      const status = asRecord(row?.fieldStatus);
+      if (tile?.visibleNow !== true && status && Object.keys(status).length > 0) {
+        issues.push({ path: `${at}.fieldStatus`, message: "fog must not expose current field availability" });
+      }
+      for (const [field, state] of Object.entries(status ?? {})) {
+        if (state === "empty" && tile?.[field] !== void 0) {
+          issues.push({ path: `${at}.fieldStatus.${field}`, message: "empty field must not also carry a value" });
+        }
+      }
+      const observation = asRecord(row?.lastObserved);
+      if (!observation) continue;
+      const facts = asRecord(observation.facts);
+      if (tile?.visibleNow === true || facts?.x !== row?.x || facts?.y !== row?.y || facts?.visibleNow !== true || facts?.revealed !== true || facts?.visibility !== "visible-now") {
+        issues.push({ path: `${at}.lastObserved`, message: "historical facts must describe an earlier visible observation of this fog tile" });
+      }
+      if (typeof observation.observedTurn !== "number" || observation.observedTurn > Number(session?.gameTurn)) {
+        issues.push({ path: `${at}.lastObserved.observedTurn`, message: "observation cannot come from a future turn" });
+      }
+      if (typeof observation.observedAt === "string" && typeof root.exportedAt === "string" && Date.parse(observation.observedAt) > Date.parse(root.exportedAt)) {
+        issues.push({ path: `${at}.lastObserved.observedAt`, message: "observation cannot be newer than the export" });
+      }
+      for (const [field, state] of Object.entries(asRecord(observation.fieldStatus) ?? {})) {
+        if (state === "empty" && facts?.[field] !== void 0 || state === "known" && facts?.[field] === void 0) {
+          issues.push({ path: `${at}.lastObserved.fieldStatus.${field}`, message: "historical field availability must match observed facts" });
+        }
+      }
+      if (facts && "unitIds" in facts) issues.push({ path: `${at}.lastObserved.facts`, message: "unit state must not be carried into fog" });
+      if (facts?.resourceAmount !== void 0 && typeof facts?.resourceType !== "string") {
+        issues.push({ path: `${at}.lastObserved.facts.resourceAmount`, message: "historical resource amount requires an identified type" });
+      }
+    }
+  }
   for (const [index, value] of tiles.entries()) {
     const tile = asRecord(value);
     if (!tile) {
@@ -12108,7 +12292,7 @@ async function renderSnapshotMapObject(snapshot, options2 = {}) {
   const layout = createHexLayout(bounds, tileSize);
   const padding = 24;
   const headerHeight = 54;
-  const legendHeight = options2.level ? 78 : 140;
+  const legendHeight = 78;
   const width = Math.max(options2.level === "world" ? 360 : 520, Math.ceil(layout.mapWidth + padding * 2));
   const height = Math.max(options2.level ? 180 : 260, Math.ceil(headerHeight + layout.mapHeight + padding + legendHeight));
   const cityById = new Map(cities.map((city) => [city.id, city]));
@@ -12129,14 +12313,15 @@ async function renderSnapshotMapObject(snapshot, options2 = {}) {
   const cityElements = cities.filter((city) => isWithinBounds(city, bounds)).map((city) => renderCity(city, bounds, layout, padding, headerHeight, options2.level)).join("\n");
   const unitElements = renderUnits({ tiles, unitsByCoord, unitsById, bounds, layout, padding, headerHeight });
   const tileLabels = options2.level === "world" ? "" : tiles.map((tile) => renderTileLabel(tile, cityById, bounds, layout, padding, headerHeight, options2.level)).join("\n");
-  const title = `civ6-ai-copilot ${options2.level ?? "visible"} map turn ${snapshot.session?.gameTurn ?? "?"}`;
+  const viewName = options2.level === "world" ? "\u4E16\u754C" : options2.level === "region" ? "\u533A\u57DF" : options2.level === "local" ? "\u5C40\u90E8" : "\u5730\u56FE";
+  const title = `${viewName} \xB7 \u7B2C ${snapshot.session?.gameTurn ?? "?"} \u56DE\u5408`;
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(title)}">
   <title>${escapeXml(title)}</title>
-  <desc>Player-visible hex map generated from civ6-ai-copilot snapshot. Hidden, unrevealed, unknown, or unexported data is not rendered.</desc>
+  <desc>Player-visible hex map.</desc>
   <rect x="0" y="0" width="${width}" height="${height}" fill="#f8f7f2"/>
   <text x="${padding}" y="22" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#1f2933">${escapeXml(title)}</text>
-  <text x="${padding}" y="42" font-family="Arial, sans-serif" font-size="11" fill="#52606d">visibility=${escapeXml(snapshot.source?.visibilityMode ?? "unknown")} \xB7 tiles=${tiles.length} \xB7 cities=${cities.length} \xB7 units=${units.length}</text>
+  <text x="${padding}" y="42" font-family="Arial, sans-serif" font-size="11" fill="#52606d">\u5730\u5757 ${tiles.length} \xB7 \u57CE\u5E02 ${cities.length} \xB7 \u5355\u4F4D ${units.length}</text>
   <g id="tiles">
 ${indent(tileElements, 4)}
 ${indent(coordinateOnlyTiles, 4)}
@@ -12254,15 +12439,13 @@ function renderUnit(unit, bounds, layout, padding, headerHeight) {
 }
 function renderLegend(x, y) {
   return `<g id="legend">
-  <text x="${x}" y="${y}" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#1f2933">Legend</text>
-  <polygon points="${hexPoints(x + 9, y + 22, 8)}" fill="#a7d489" stroke="#243b53"/><text x="${x + 24}" y="${y + 26}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">currently visible</text>
-  <polygon points="${hexPoints(x + 142, y + 22, 8)}" fill="#d7d2c8" stroke="#9fb3c8" opacity="0.62"/><text x="${x + 157}" y="${y + 26}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">revealed only</text>
-  <circle cx="${x + 248}" cy="${y + 22}" r="7" fill="#f7c948" stroke="#8d2b0b"/><text x="${x + 262}" y="${y + 26}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">city</text>
-  <circle cx="${x + 9}" cy="${y + 48}" r="7" fill="#2f80ed" stroke="#102a43"/><text x="${x + 24}" y="${y + 52}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">own unit</text>
-  <circle cx="${x + 100}" cy="${y + 48}" r="7" fill="#d64545" stroke="#102a43"/><text x="${x + 114}" y="${y + 52}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">visible foreign unit</text>
-  <polygon points="${hexPoints(x + 248, y + 48, 8)}" fill="none" stroke="#6b7280" stroke-dasharray="3 3"/><text x="${x + 263}" y="${y + 52}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">coordinate only</text>
-  <text x="${x}" y="${y + 78}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">resource labels use compact codes; tile title/data-resource-type stores RESOURCE_*</text>
-  <text x="${x}" y="${y + 96}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">unrendered = unknown, unrevealed, or not exported</text>
+  <text x="${x}" y="${y}" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#1f2933">\u56FE\u4F8B</text>
+  <polygon points="${hexPoints(x + 9, y + 22, 8)}" fill="#a7d489" stroke="#243b53"/><text x="${x + 24}" y="${y + 26}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">\u89C6\u91CE</text>
+  <polygon points="${hexPoints(x + 142, y + 22, 8)}" fill="#d7d2c8" stroke="#9fb3c8" opacity="0.62"/><text x="${x + 157}" y="${y + 26}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">\u8FF7\u96FE</text>
+  <circle cx="${x + 248}" cy="${y + 22}" r="7" fill="#f7c948" stroke="#8d2b0b"/><text x="${x + 262}" y="${y + 26}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">\u57CE\u5E02</text>
+  <circle cx="${x + 9}" cy="${y + 48}" r="7" fill="#2f80ed" stroke="#102a43"/><text x="${x + 24}" y="${y + 52}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">\u5DF1\u65B9\u5355\u4F4D</text>
+  <circle cx="${x + 142}" cy="${y + 48}" r="7" fill="#d64545" stroke="#102a43"/><text x="${x + 157}" y="${y + 52}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">\u5916\u65B9\u5355\u4F4D</text>
+  <polygon points="${hexPoints(x + 248, y + 48, 8)}" fill="none" stroke="#6b7280" stroke-dasharray="3 3"/><text x="${x + 263}" y="${y + 52}" font-family="Arial, sans-serif" font-size="11" fill="#334e68">\u7F3A\u6D4B</text>
 </g>`;
 }
 function getBounds(bounds, tiles) {
@@ -12539,11 +12722,154 @@ function text(value) {
   return typeof value === "string" && value.length > 0 ? value : void 0;
 }
 
+// tools/render-map/src/map-data.ts
+var coordinateKey = (p) => `${p.x},${p.y}`;
+var moduleCurrent = (s, name) => Array.isArray(s.modules) && s.modules.includes(name) && s.moduleStatus?.[name]?.capturedTurn === s.session?.gameTurn;
+var records = (v) => Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : [];
+function hexDistance(a, b) {
+  const cube = (p) => {
+    const q = p.x - (p.y - Math.abs(p.y) % 2) / 2;
+    return [q, -q - p.y, p.y];
+  };
+  const ac = cube(a), bc = cube(b);
+  return Math.max(...ac.map((value, i) => Math.abs(value - bc[i])));
+}
+function normalizeCoordinate(s, x, y) {
+  const topology = s.extensions?.mapKnowledge;
+  if (Number.isInteger(topology?.height) && topology.height > 0) {
+    if (topology.wrapY)
+      y = (y % topology.height + topology.height) % topology.height;
+    else if (y < 0 || y >= topology.height) return void 0;
+  }
+  if (Number.isInteger(topology?.width) && topology.width > 0) {
+    if (topology.wrapX)
+      x = (x % topology.width + topology.width) % topology.width;
+    else if (x < 0 || x >= topology.width) return void 0;
+  }
+  return { x, y };
+}
+function mapCells(s, focus, radius) {
+  if (!moduleCurrent(s, "visibleMap")) return [];
+  const tiles = new Map(
+    records(s.visibleMap?.tiles).map((t) => [coordinateKey(t), t])
+  );
+  const extension = s.extensions?.mapKnowledge;
+  const memory = extension?.sessionId === s.session?.sessionId && extension?.localPlayerId === s.localPlayer?.localPlayerId ? new Map(
+    records(extension.tiles).map((t) => [coordinateKey(t), t])
+  ) : /* @__PURE__ */ new Map();
+  const coordinates = [];
+  const seen = /* @__PURE__ */ new Set();
+  if (focus && radius !== void 0) {
+    for (let y = focus.y + radius; y >= focus.y - radius; y--)
+      for (let x = focus.x - radius - 1; x <= focus.x + radius + 1; x++) {
+        if (hexDistance({ x, y }, focus) > radius) continue;
+        const normalized = normalizeCoordinate(s, x, y);
+        if (!normalized || seen.has(coordinateKey(normalized))) continue;
+        coordinates.push({ ...normalized, displayX: x, displayY: y });
+        seen.add(coordinateKey(normalized));
+      }
+  } else {
+    if (extension?.width > 0 && extension?.height > 0 && extension.width * extension.height <= 1e5) {
+      for (let y = extension.height - 1; y >= 0; y--)
+        for (let x = 0; x < extension.width; x++)
+          coordinates.push({ x, y, displayX: x, displayY: y });
+    } else
+      for (const t of tiles.values())
+        coordinates.push({ x: t.x, y: t.y, displayX: t.x, displayY: t.y });
+    const extras = [
+      ...moduleCurrent(s, "cities") ? records(s.cities) : [],
+      ...moduleCurrent(s, "units") ? records(s.units) : [],
+      ...records(s.visibleMap?.worldIndex?.cities),
+      ...records(s.visibleMap?.worldIndex?.resources)
+    ];
+    for (const p of coordinates) seen.add(coordinateKey(p));
+    for (const e of extras)
+      if (Number.isInteger(e.x) && Number.isInteger(e.y) && !seen.has(coordinateKey(e))) {
+        coordinates.push({ x: e.x, y: e.y, displayX: e.x, displayY: e.y });
+        seen.add(coordinateKey(e));
+      }
+  }
+  return coordinates.map((p) => {
+    const t = tiles.get(coordinateKey(p)), k = memory.get(coordinateKey(p));
+    if (t?.visibleNow)
+      return {
+        ...p,
+        visibility: "visible",
+        facts: t,
+        fieldStatus: k?.fieldStatus ?? {}
+      };
+    if (t && k?.lastObserved) {
+      const old = k.lastObserved;
+      return {
+        ...p,
+        visibility: "remembered",
+        facts: old.facts,
+        fieldStatus: old.fieldStatus ?? {},
+        observedTurn: old.observedTurn,
+        observedAt: old.observedAt
+      };
+    }
+    return {
+      ...p,
+      visibility: t ? "fog" : extension?.width > 0 && extension?.height > 0 && s.visibleMap?.truncated === false && s.visibleMap?.confidence === "confirmed" ? "unexplored" : "missing",
+      fieldStatus: {}
+    };
+  });
+}
+function paginateCells(cells, columns = 7, rows = 7) {
+  if (!cells.length) return [[]];
+  const minX = Math.min(...cells.map((c) => c.displayX)), maxY = Math.max(...cells.map((c) => c.displayY));
+  const pages = /* @__PURE__ */ new Map();
+  for (const cell of cells) {
+    const key = `${Math.floor((maxY - cell.displayY) / rows)},${Math.floor((cell.displayX - minX) / columns)}`;
+    const group = pages.get(key) ?? [];
+    group.push(cell);
+    pages.set(key, group);
+  }
+  return [...pages.entries()].sort(([a], [b]) => {
+    const aa = a.split(",").map(Number), bb = b.split(",").map(Number);
+    return aa[0] - bb[0] || aa[1] - bb[1];
+  }).map(([, page]) => page);
+}
+function mapPlayers(s) {
+  const ids = /* @__PURE__ */ new Set([s.localPlayer.localPlayerId]);
+  for (const u of moduleCurrent(s, "units") ? records(s.units) : [])
+    ids.add(u.ownerPlayerId);
+  for (const c of mapCells(s))
+    if (Number.isInteger(c.facts?.ownerPlayerId))
+      ids.add(c.facts.ownerPlayerId);
+  for (const c of records(s.visibleMap?.worldIndex?.cities))
+    if (Number.isInteger(c.ownerPlayerId)) ids.add(c.ownerPlayerId);
+  const met = new Map(
+    (moduleCurrent(s, "diplomacyPublic") ? records(s.diplomacy?.metPlayers) : []).map((p) => [p.playerId, p])
+  );
+  const states = new Map(
+    (moduleCurrent(s, "cityStates") && s.cityStates?.availability === "available" ? records(s.cityStates.cityStates) : []).map((p) => [p.playerId, p])
+  );
+  return new Map(
+    [...ids].filter(Number.isInteger).sort((a, b) => a - b).map((id) => {
+      const own = id === s.localPlayer.localPlayerId, publicPlayer = met.get(id), state = states.get(id);
+      const civilizationType = own ? s.localPlayer.civilizationType : publicPlayer?.civilizationType ?? state?.type;
+      return [
+        id,
+        {
+          id,
+          civilizationType,
+          name: own ? civilizationType : publicPlayer?.civilizationType ?? state?.name ?? `P${id}`,
+          color: own ? "#216eae" : `hsl(${Math.round(id * 137.508 % 360)},48%,40%)`,
+          kind: own ? "own" : publicPlayer ? "major" : state ? "city-state" : "unknown",
+          relationship: own ? "self" : publicPlayer?.relationship
+        }
+      ];
+    })
+  );
+}
+
 // tools/copilot/src/decision-brief.ts
 function buildDecisionBrief(snapshot) {
   const localPlayerId = snapshot.localPlayer?.localPlayerId;
-  const cities = arrayOf(snapshot.cities);
-  const units = arrayOf(snapshot.units);
+  const cities = moduleCurrent(snapshot, "cities") ? arrayOf(snapshot.cities) : [];
+  const units = moduleCurrent(snapshot, "units") ? arrayOf(snapshot.units) : [];
   const ownUnits = units.filter((unit) => unit.ownerPlayerId === localPlayerId);
   const visibleUnits = units.filter((unit) => unit.ownerPlayerId !== localPlayerId);
   const gaps = [
@@ -12581,9 +12907,9 @@ function buildDecisionBrief(snapshot) {
         civilization: text2(snapshot.localPlayer?.civilizationType)
       },
       counts: {
-        cities: `${cities.length}/${cities.length}`,
-        ownUnits: `${ownUnits.length}/${ownUnits.length}`,
-        visibleForeignUnits: `${visibleUnits.length} \u5F53\u524D\u53EF\u89C1\uFF0C\u672A\u770B\u89C1\u7684\u5355\u4F4D\u4E0D\u5728\u6B64\u5217`
+        cities: moduleCurrent(snapshot, "cities") ? `${cities.length}/${cities.length}` : "\u672A\u77E5",
+        ownUnits: moduleCurrent(snapshot, "units") ? `${ownUnits.length}/${ownUnits.length}` : "\u672A\u77E5",
+        visibleForeignUnits: moduleCurrent(snapshot, "units") ? `${visibleUnits.length} \u5F53\u524D\u53EF\u89C1\uFF0C\u672A\u770B\u89C1\u7684\u5355\u4F4D\u4E0D\u5728\u6B64\u5217` : "\u672A\u77E5"
       },
       cities: cities.map(cityRow),
       units: {
@@ -12597,8 +12923,13 @@ function buildDecisionBrief(snapshot) {
       policies: {
         government: text2(snapshot.government?.currentGovernment?.name) ?? text2(snapshot.government?.currentGovernment?.type),
         equipped,
-        canChangePolicies: snapshot.government?.canChangePolicies === true
+        available: snapshot.government?.availablePolicies,
+        slots: snapshot.government?.policySlots,
+        canChangePolicies: typeof snapshot.government?.canChangePolicies === "boolean" ? snapshot.government.canChangePolicies : void 0
       },
+      governors: moduleCurrent(snapshot, "governors") ? snapshot.governors : void 0,
+      trade: moduleCurrent(snapshot, "trade") ? snapshot.trade : void 0,
+      cityStates: moduleCurrent(snapshot, "cityStates") ? snapshot.cityStates : void 0,
       economy: pickNumbers(snapshot.economy, ["goldBalance", "goldPerTurn", "faithBalance", "faithPerTurn", "sciencePerTurn", "culturePerTurn"]),
       resources: arrayOf(snapshot.resources?.items).map((item) => ({ id: item.type, name: item.name, amount: item.amount })),
       diplomacy: arrayOf(snapshot.diplomacy?.metPlayers).map((player) => ({
@@ -12730,7 +13061,8 @@ function describeOwner(playerId, snapshot) {
   if (met) {
     return { playerId, kind: "major", name: text2(met.civilizationType) ?? text2(met.leaderType) };
   }
-  return { playerId, kind: "not-major" };
+  const state = snapshot?.cityStates?.availability === "available" ? arrayOf(snapshot.cityStates.cityStates).find((p) => p.playerId === playerId) : void 0;
+  return state ? { playerId, kind: "city-state", name: text2(state.name) } : { playerId, kind: "unknown" };
 }
 function upgradeCostMeaning(value) {
   if (value === 0) return "\u8BB0\u5F55\u4E3A 0\u3002\u4E0D\u662F\u514D\u8D39\u5347\u7EA7\uFF0C\u4E5F\u4E0D\u662F\u5DF2\u7ECF\u5347\u5230\u6700\u9AD8\u7EA7\u3002";
@@ -12742,7 +13074,9 @@ function progressionRow(value) {
   return {
     current: value.current?.name ?? value.current?.type,
     progress: value.currentProgress,
-    cost: value.currentCost
+    cost: value.currentCost,
+    available: value.available,
+    boosts: value.boosts
   };
 }
 function domainGaps(snapshot) {
@@ -12829,164 +13163,1724 @@ function text2(value) {
 }
 
 // tools/copilot/src/map-view.ts
-import { mkdir, writeFile as writeFile2 } from "node:fs/promises";
-import path3 from "node:path";
+import { mkdir as mkdir2, writeFile as writeFile3 } from "node:fs/promises";
+import { createHash as createHash2 } from "node:crypto";
+import path4 from "node:path";
 
-// tools/render-map/src/map-png.ts
-import { crc32, deflateSync } from "node:zlib";
-function renderHexPng(options2) {
-  const radius = options2.tileSize / 2;
-  const hexWidth = Math.sqrt(3) * radius;
-  const rowStep = radius * 1.5;
-  const columns = options2.bounds.maxX - options2.bounds.minX + 1;
-  const rows = options2.bounds.maxY - options2.bounds.minY + 1;
-  const mapWidth = columns * hexWidth + hexWidth / 2;
-  const mapHeight = rows <= 1 ? radius * 2 : radius * 2 + (rows - 1) * rowStep;
-  const padding = 8;
-  const width = Math.max(1, Math.ceil(mapWidth + padding * 2));
-  const height = Math.max(1, Math.ceil(mapHeight + padding * 2));
-  const rgb = new Uint8Array(width * height * 3);
-  rgb.fill(248);
-  for (let index = 1; index < rgb.length; index += 3) rgb[index] = 247;
-  for (let index = 2; index < rgb.length; index += 3) rgb[index] = 242;
-  for (const hex of options2.hexes) {
-    const column = hex.x - options2.bounds.minX;
-    const row = options2.bounds.maxY - hex.y;
-    const rowOffset = Math.abs(hex.y) % 2 === 1 ? hexWidth / 2 : 0;
-    const cx = padding + hexWidth / 2 + column * hexWidth + rowOffset;
-    const cy = padding + radius + row * rowStep;
-    fillHex(rgb, width, height, cx, cy, radius * 0.96, parseColor(hex.missing ? "#d9d9d9" : hex.fill));
-    if (hex.stroke) fillHex(rgb, width, height, cx, cy, radius * 0.78, parseColor(hex.stroke), true);
-    if (hex.mark === "city") fillCircle(rgb, width, height, cx, cy, Math.max(3, radius * 0.28), parseColor("#f7c948"));
-    if (hex.mark === "own-unit") fillCircle(rgb, width, height, cx + radius * 0.35, cy - radius * 0.28, Math.max(2.5, radius * 0.22), parseColor("#2f80ed"));
-    if (hex.mark === "foreign-unit") fillCircle(rgb, width, height, cx + radius * 0.35, cy - radius * 0.28, Math.max(2.5, radius * 0.22), parseColor("#d64545"));
-    if (hex.mark === "strategic") fillCircle(rgb, width, height, cx, cy, Math.max(2, radius * 0.16), parseColor("#f2c14e"));
-    if (hex.mark === "luxury") fillCircle(rgb, width, height, cx, cy, Math.max(2, radius * 0.16), parseColor("#9b51e0"));
-    if (typeof hex.marker === "number") drawDigits(rgb, width, height, cx, cy, hex.marker);
-  }
-  return encodePng(width, height, rgb);
+// tools/render-map/src/atlas.ts
+import assert from "node:assert/strict";
+
+// tools/render-map/src/icons.ts
+import { createHash } from "node:crypto";
+import { mkdir, readFile as readFile2, rename, writeFile as writeFile2 } from "node:fs/promises";
+import os2 from "node:os";
+import path3 from "node:path";
+var fixed = {
+  YIELD_FOOD: ["Civ6Food.png", "\u98DF\u7269"],
+  YIELD_PRODUCTION: ["Civ6Production.png", "\u751F\u4EA7"],
+  YIELD_GOLD: ["Civ6Gold.png", "\u91D1\u5E01"],
+  YIELD_SCIENCE: ["Civ6Science.png", "\u79D1\u6280"],
+  YIELD_CULTURE: ["Civ6Culture.png", "\u6587\u5316"],
+  YIELD_FAITH: ["Civ6Faith.png", "\u4FE1\u4EF0"],
+  damage: ["Damage (Civ6).png", "\u5DF2\u53D7\u4F24\u5BB3"],
+  moves: ["Civ6Movement.png", "\u79FB\u52A8\u529B"],
+  range: ["Civ6Range.png", "\u5C04\u7A0B"],
+  charges: ["Build charges (Civ6).png", "\u5EFA\u9020\u6B21\u6570"],
+  UNIT_MAN_AT_ARMS: ["Man-At-Arms icon (Civ6).png", "\u62AB\u7532\u6218\u58EB"],
+  DISTRICT_THEATER: ["Theater Square (Civ6).png", "\u5267\u9662\u5E7F\u573A"],
+  DISTRICT_WONDER: ["Wonder (Civ6).png", "\u5947\u89C2"]
+};
+var civNames = {
+  AMERICA: "American",
+  ARABIA: "Arabian",
+  AUSTRALIA: "Australian",
+  AZTEC: "Aztec",
+  BABYLON_STK: "Babylonian",
+  BRAZIL: "Brazilian",
+  BYZANTIUM: "Byzantine",
+  CANADA: "Canadian",
+  CHINA: "Chinese",
+  CREE: "Cree",
+  EGYPT: "Egyptian",
+  ENGLAND: "English",
+  ETHIOPIA: "Ethiopian",
+  FRANCE: "French",
+  GAUL: "Gallic",
+  GEORGIA: "Georgian",
+  GERMANY: "German",
+  GRAN_COLOMBIA: "Gran Colombian",
+  GREECE: "Greek",
+  HUNGARY: "Hungarian",
+  INCA: "Incan",
+  INDIA: "Indian",
+  INDONESIA: "Indonesian",
+  JAPAN: "Japanese",
+  KHMER: "Khmer",
+  KONGO: "Kongolese",
+  KOREA: "Korean",
+  MACEDON: "Macedonian",
+  MALI: "Malian",
+  MAPUCHE: "Mapuche",
+  MAORI: "M\u0101ori",
+  MAYA: "Mayan",
+  MONGOLIA: "Mongolian",
+  NETHERLANDS: "Dutch",
+  NORWAY: "Norwegian",
+  NUBIA: "Nubian",
+  OTTOMAN: "Ottoman",
+  PERSIA: "Persian",
+  PHOENICIA: "Phoenician",
+  POLAND: "Polish",
+  PORTUGAL: "Portuguese",
+  ROME: "Roman",
+  RUSSIA: "Russian",
+  SCOTLAND: "Scottish",
+  SCYTHIA: "Scythian",
+  SPAIN: "Spanish",
+  SUMERIA: "Sumerian",
+  SWEDEN: "Swedish",
+  VIETNAM: "Vietnamese",
+  ZULU: "Zulu"
+};
+var names = {
+  GRASS: "\u8349\u539F",
+  PLAINS: "\u5E73\u539F",
+  DESERT: "\u6C99\u6F20",
+  TUNDRA: "\u51BB\u571F",
+  SNOW: "\u96EA\u5730",
+  COAST: "\u6D77\u5CB8",
+  OCEAN: "\u6D77\u6D0B",
+  FOREST: "\u68EE\u6797",
+  JUNGLE: "\u96E8\u6797",
+  MARSH: "\u6CBC\u6CFD",
+  RICE: "\u6C34\u7A3B",
+  WHEAT: "\u5C0F\u9EA6",
+  IRON: "\u94C1",
+  HORSES: "\u9A6C",
+  FISH: "\u9C7C",
+  COTTON: "\u68C9\u82B1",
+  INCENSE: "\u718F\u9999",
+  MAIZE: "\u7389\u7C73",
+  CATTLE: "\u725B",
+  STONE: "\u77F3\u5934",
+  BANANAS: "\u9999\u8549",
+  DEER: "\u9E7F",
+  SHEEP: "\u7F8A",
+  COPPER: "\u94DC",
+  COAL: "\u7164",
+  OIL: "\u77F3\u6CB9",
+  NITER: "\u785D\u77F3",
+  ALUMINUM: "\u94DD",
+  URANIUM: "\u94C0",
+  CRABS: "\u8783\u87F9",
+  TURTLES: "\u6D77\u9F9F",
+  WHALES: "\u9CB8\u9C7C",
+  SALT: "\u76D0",
+  COFFEE: "\u5496\u5561",
+  COCOA: "\u53EF\u53EF",
+  SUGAR: "\u7CD6",
+  SPICES: "\u9999\u6599",
+  DYES: "\u67D3\u6599",
+  SILK: "\u4E1D\u7EF8",
+  TEA: "\u8336\u53F6",
+  TOBACCO: "\u70DF\u8349",
+  WINE: "\u8461\u8404\u9152",
+  MARBLE: "\u5927\u7406\u77F3",
+  MERCURY: "\u6C5E",
+  JADE: "\u7389",
+  PEARLS: "\u73CD\u73E0",
+  DIAMONDS: "\u94BB\u77F3",
+  SILVER: "\u94F6",
+  GOLD: "\u91D1",
+  IVORY: "\u8C61\u7259",
+  FURS: "\u6BDB\u76AE",
+  TRUFFLES: "\u677E\u9732",
+  CITRUS: "\u67D1\u6A58",
+  GYPSUM: "\u77F3\u818F",
+  AMBER: "\u7425\u73C0",
+  FARM: "\u519C\u573A",
+  MINE: "\u77FF\u5C71",
+  FISHING_BOATS: "\u6E14\u8239",
+  PASTURE: "\u7267\u573A",
+  PLANTATION: "\u79CD\u690D\u56ED",
+  QUARRY: "\u91C7\u77F3\u573A",
+  LUMBER_MILL: "\u4F10\u6728\u573A",
+  CAMP: "\u8425\u5730",
+  FORT: "\u5821\u5792",
+  CITY_CENTER: "\u5E02\u4E2D\u5FC3",
+  CAMPUS: "\u5B66\u9662",
+  HOLY_SITE: "\u5723\u5730",
+  COMMERCIAL_HUB: "\u5546\u4E1A\u4E2D\u5FC3",
+  HARBOR: "\u6E2F\u53E3",
+  INDUSTRIAL_ZONE: "\u5DE5\u4E1A\u533A",
+  ENCAMPMENT: "\u519B\u8425",
+  AQUEDUCT: "\u6C34\u6E20",
+  DAM: "\u5824\u575D",
+  CANAL: "\u8FD0\u6CB3",
+  ENTERTAINMENT_COMPLEX: "\u5A31\u4E50\u4E2D\u5FC3",
+  NEIGHBORHOOD: "\u793E\u533A",
+  SPACEPORT: "\u5B87\u822A\u4E2D\u5FC3",
+  AERODROME: "\u822A\u7A7A\u6E2F",
+  PRESERVE: "\u4FDD\u62A4\u533A",
+  GOVERNMENT: "\u5E02\u653F\u5E7F\u573A",
+  DIPLOMATIC_QUARTER: "\u5916\u4EA4\u533A",
+  ARCHER: "\u5F13\u7BAD\u624B",
+  BUILDER: "\u5EFA\u9020\u8005",
+  SETTLER: "\u5F00\u62D3\u8005",
+  WARRIOR: "\u52C7\u58EB",
+  SWORDSMAN: "\u5251\u5BA2",
+  HEAVY_CHARIOT: "\u91CD\u578B\u6218\u8F66",
+  CROSSBOWMAN: "\u5F29\u624B",
+  SCOUT: "\u4FA6\u5BDF\u5175",
+  TRADER: "\u5546\u4EBA",
+  KNIGHT: "\u9A91\u58EB",
+  CATAPULT: "\u77F3\u5F29",
+  GALLEY: "\u6868\u5E06\u8239",
+  QUADRIREME: "\u56DB\u6BB5\u5E06\u8239",
+  SLINGER: "\u6295\u77F3\u5175",
+  SPEARMAN: "\u67AA\u5175",
+  PIKEMAN: "\u957F\u77DB\u5175",
+  MUSKETMAN: "\u706B\u67AA\u624B",
+  FRANCE: "\u6CD5\u56FD",
+  INDONESIA: "\u5370\u5EA6\u5C3C\u897F\u4E9A",
+  AMERICA: "\u7F8E\u56FD",
+  BRAZIL: "\u5DF4\u897F",
+  ETHIOPIA: "\u57C3\u585E\u4FC4\u6BD4\u4E9A",
+  CHINA: "\u4E2D\u56FD",
+  ROME: "\u7F57\u9A6C",
+  GREECE: "\u5E0C\u814A",
+  BABYLON_STK: "\u5DF4\u6BD4\u4F26",
+  JAPAN: "\u65E5\u672C",
+  ENGLAND: "\u82F1\u56FD",
+  GERMANY: "\u5FB7\u56FD",
+  RUSSIA: "\u4FC4\u7F57\u65AF",
+  INDIA: "\u5370\u5EA6",
+  ARABIA: "\u963F\u62C9\u4F2F",
+  EGYPT: "\u57C3\u53CA",
+  SUMERIA: "\u82CF\u7F8E\u5C14",
+  SCYTHIA: "\u65AF\u57FA\u6CF0",
+  NORWAY: "\u632A\u5A01",
+  SPAIN: "\u897F\u73ED\u7259",
+  KONGO: "\u521A\u679C",
+  AZTEC: "\u963F\u5179\u7279\u514B",
+  KOREA: "\u671D\u9C9C",
+  MONGOLIA: "\u8499\u53E4",
+  PORTUGAL: "\u8461\u8404\u7259"
+};
+function iconDefinition(field) {
+  if (fixed[field]) return { title: fixed[field][0], label: fixed[field][1] };
+  const match = field.match(
+    /^(RESOURCE|IMPROVEMENT|DISTRICT|UNIT|CIVILIZATION)_(.+)$/
+  );
+  if (!match) return { label: field };
+  const [, kind, raw] = match, id = raw;
+  const titleName = kind === "CIVILIZATION" ? civNames[id] : id.toLowerCase().split("_").map((x) => x[0].toUpperCase() + x.slice(1)).join(" ");
+  return {
+    title: titleName ? `${titleName}${kind === "UNIT" ? " icon" : ""} (Civ6).png` : void 0,
+    label: names[id] ?? titleName ?? id
+  };
 }
-function fillHex(rgb, width, height, cx, cy, radius, color, ring = false) {
-  const points = Array.from({ length: 6 }, (_, index) => {
-    const angle = Math.PI / 180 * (60 * index - 30);
-    return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
-  });
-  const minX = Math.max(0, Math.floor(cx - radius));
-  const maxX = Math.min(width - 1, Math.ceil(cx + radius));
-  const minY = Math.max(0, Math.floor(cy - radius));
-  const maxY = Math.min(height - 1, Math.ceil(cy + radius));
-  for (let y = minY; y <= maxY; y += 1) {
-    for (let x = minX; x <= maxX; x += 1) {
-      if (!pointInPolygon(x + 0.5, y + 0.5, points)) continue;
-      if (ring) {
-        const distance = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
-        if (distance < radius * 0.72) continue;
-      }
-      const offset = (y * width + x) * 3;
-      rgb[offset] = color[0];
-      rgb[offset + 1] = color[1];
-      rgb[offset + 2] = color[2];
+function mapLabel(field) {
+  return field ? iconDefinition(field).label : "?";
+}
+var PNG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+var validPng = (b) => b.length >= 24 && b.subarray(0, 8).equals(PNG) && b.readUInt32BE(16) > 0 && b.readUInt32BE(16) <= 1024 && b.readUInt32BE(20) > 0 && b.readUInt32BE(20) <= 1024;
+var MAX_IMAGE_BYTES = 1024 * 1024;
+async function boundedResponse(response, limit) {
+  if (!response.ok || !response.body)
+    throw new Error(`Icon HTTP ${response.status}`);
+  const chunks = [];
+  let total = 0;
+  const reader = response.body.getReader();
+  try {
+    for (; ; ) {
+      const r = await reader.read();
+      if (r.done) break;
+      total += r.value.length;
+      if (total > limit) throw new Error("Icon response exceeds size limit");
+      chunks.push(r.value);
     }
+  } finally {
+    await reader.cancel().catch(() => {
+    });
+    reader.releaseLock();
   }
+  return Buffer.concat(chunks);
 }
-function fillCircle(rgb, width, height, cx, cy, radius, color) {
-  const minX = Math.max(0, Math.floor(cx - radius));
-  const maxX = Math.min(width - 1, Math.ceil(cx + radius));
-  const minY = Math.max(0, Math.floor(cy - radius));
-  const maxY = Math.min(height - 1, Math.ceil(cy + radius));
-  for (let y = minY; y <= maxY; y += 1) {
-    for (let x = minX; x <= maxX; x += 1) {
-      if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) > radius) continue;
-      const offset = (y * width + x) * 3;
-      rgb[offset] = color[0];
-      rgb[offset + 1] = color[1];
-      rgb[offset + 2] = color[2];
-    }
-  }
-}
-function pointInPolygon(x, y, points) {
-  let inside = false;
-  for (let index = 0, previous = points.length - 1; index < points.length; previous = index, index += 1) {
-    const [xi, yi] = points[index];
-    const [xj, yj] = points[previous];
-    const intersect = yi > y !== yj > y && x < (xj - xi) * (y - yi) / (yj - yi) + xi;
-    if (intersect) inside = !inside;
-  }
-  return inside;
-}
-var DIGITS = [
-  ["111", "101", "101", "101", "111"],
-  ["010", "110", "010", "010", "111"],
-  ["111", "001", "111", "100", "111"],
-  ["111", "001", "111", "001", "111"],
-  ["101", "101", "111", "001", "001"],
-  ["111", "100", "111", "001", "111"],
-  ["111", "100", "111", "101", "111"],
-  ["111", "001", "001", "001", "001"],
-  ["111", "101", "111", "101", "111"],
-  ["111", "101", "111", "001", "111"]
-];
-function drawDigits(rgb, width, height, cx, cy, value) {
-  const text5 = String(Math.max(0, Math.floor(value))).slice(0, 2);
-  const scale = 2;
-  const glyphWidth = 3 * scale;
-  const total = text5.length * (glyphWidth + scale);
-  let originX = Math.round(cx - total / 2);
-  const originY = Math.round(cy - 5 * scale / 2);
-  for (const character of text5) {
-    const rows = DIGITS[Number(character)] ?? DIGITS[0];
-    rows.forEach((row, rowIndex) => {
-      [...row].forEach((pixel, column) => {
-        if (pixel !== "1") return;
-        for (let dy = 0; dy < scale; dy += 1) {
-          for (let dx = 0; dx < scale; dx += 1) {
-            paint(rgb, width, height, originX + column * scale + dx, originY + rowIndex * scale + dy, [16, 24, 40]);
-          }
-        }
+async function resolveMapIcons(fields, options2 = {}) {
+  const cache = options2.cacheDir ?? process.env.CIV6_COPILOT_ICON_CACHE ?? path3.join(os2.homedir(), ".cache", "civ6-ai-copilot", "icons");
+  const fetcher = options2.fetcher ?? fetch, output = /* @__PURE__ */ new Map(), pending = [];
+  const safeFields = [...new Set(fields)].filter(
+    (x) => /^[A-Za-z0-9_]+$/.test(x)
+  );
+  await mkdir(cache, { recursive: true });
+  for (const field of safeFields) {
+    const def = iconDefinition(field);
+    output.set(field, { field, label: def.label });
+    try {
+      const b = await readFile2(path3.join(cache, `${field}.png`));
+      if (b.length > MAX_IMAGE_BYTES || !validPng(b))
+        throw new Error("invalid cached icon");
+      const meta = JSON.parse(
+        await readFile2(path3.join(cache, `${field}.json`), "utf8")
+      );
+      const sha256 = createHash("sha256").update(b).digest("hex");
+      if (meta.sha256 !== sha256) throw new Error("icon hash mismatch");
+      output.set(field, {
+        field,
+        label: def.label,
+        uri: `data:image/png;base64,${b.toString("base64")}`,
+        source: meta.source,
+        sha256
       });
+      continue;
+    } catch {
+    }
+    if (def.title) pending.push(field);
+  }
+  if (options2.network === false || process.env.CIV6_COPILOT_OFFLINE === "1" || !pending.length)
+    return output;
+  const deadline = AbortSignal.timeout(options2.timeoutMs ?? 15e3);
+  const resolved = /* @__PURE__ */ new Map();
+  for (let start = 0; start < pending.length; start += 40) {
+    const part = pending.slice(start, start + 40), titles = part.map((f) => `File:${iconDefinition(f).title}`);
+    const q = new URLSearchParams({
+      action: "query",
+      titles: titles.join("|"),
+      prop: "imageinfo",
+      iiprop: "url",
+      format: "json",
+      redirects: "1"
     });
-    originX += glyphWidth + scale;
+    try {
+      const b = await boundedResponse(
+        await fetcher(`https://civilization.fandom.com/api.php?${q}`, {
+          signal: deadline
+        }),
+        2 * MAX_IMAGE_BYTES
+      );
+      const data = JSON.parse(b.toString("utf8"));
+      const aliases = /* @__PURE__ */ new Map();
+      for (const n of [
+        ...data.query?.normalized ?? [],
+        ...data.query?.redirects ?? []
+      ])
+        aliases.set(n.from, n.to);
+      for (const f of part) {
+        let title = `File:${iconDefinition(f).title}`;
+        for (let i = 0; i < 4 && aliases.has(title); i++)
+          title = aliases.get(title);
+        const page = Object.values(data.query?.pages ?? {}).find(
+          (p) => p.title === title
+        );
+        const url = page?.imageinfo?.[0]?.url;
+        if (typeof url === "string") resolved.set(f, url);
+      }
+    } catch {
+    }
+  }
+  const jobs = [...resolved.entries()];
+  let cursor = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(4, jobs.length) }, async () => {
+      while (cursor < jobs.length) {
+        const [field, source] = jobs[cursor++];
+        try {
+          const u = new URL(source);
+          if (u.protocol !== "https:" || u.hostname !== "static.wikia.nocookie.net" || !u.pathname.startsWith("/civilization/"))
+            continue;
+          u.pathname = u.pathname.replace(
+            /\/revision\/.*$/,
+            "/revision/latest/scale-to-width-down/96"
+          );
+          u.search = "?format=png";
+          const response = await fetcher(u, {
+            signal: deadline,
+            redirect: "error"
+          });
+          const b = await boundedResponse(response, MAX_IMAGE_BYTES);
+          if (!validPng(b)) continue;
+          const sha256 = createHash("sha256").update(b).digest("hex");
+          const stamp = `${process.pid}-${Date.now()}-${cursor}`;
+          const target = path3.join(cache, field);
+          await writeFile2(`${target}.${stamp}.tmp`, b);
+          await rename(`${target}.${stamp}.tmp`, `${target}.png`);
+          await writeFile2(
+            `${target}.${stamp}.json.tmp`,
+            JSON.stringify({
+              source,
+              sha256,
+              downloadedAt: (/* @__PURE__ */ new Date()).toISOString()
+            })
+          );
+          await rename(`${target}.${stamp}.json.tmp`, `${target}.json`);
+          output.set(field, {
+            field,
+            label: iconDefinition(field).label,
+            uri: `data:image/png;base64,${b.toString("base64")}`,
+            source,
+            sha256
+          });
+        } catch {
+        }
+      }
+    })
+  );
+  return output;
+}
+
+// tools/render-map/src/atlas.ts
+function renderAtlasSvg(s, options2) {
+  const o = { view: options2.layer, title: options2.title }, overview = options2.layer === "overview", radius = options2.radius ?? 3;
+  const focus = options2.focus ?? {};
+  const cells = options2.cells, cellByKey = new Map(cells.map((c) => [coordinateKey(c), c]));
+  const scope = cells;
+  const scopeKeys = new Set(scope.map(coordinateKey));
+  const rawUnits = moduleCurrent(s, "units") ? records(s.units) : [];
+  const ownCities = moduleCurrent(s, "cities") ? records(s.cities) : [];
+  const cities = [
+    ...ownCities,
+    ...records(s.visibleMap?.worldIndex?.cities).filter(
+      (c) => !ownCities.some((o2) => coordinateKey(o2) === coordinateKey(c))
+    )
+  ];
+  const localId = s.localPlayer.localPlayerId;
+  const tm = new Map(
+    cells.filter(
+      (c) => c.visibility !== "missing" && c.visibility !== "unexplored"
+    ).map((c) => [
+      coordinateKey(c),
+      {
+        ...c.facts ?? { x: c.x, y: c.y },
+        visibleNow: c.visibility === "visible" || c.visibility === "remembered",
+        historical: c.visibility === "remembered",
+        observedTurn: c.observedTurn,
+        fieldStatus: c.fieldStatus
+      }
+    ])
+  );
+  const rawTiles = [...tm.values()];
+  const cm = new Map(
+    cities.map((c, i) => [coordinateKey(c), { ...c, marker: `C${i + 1}` }])
+  );
+  const unitMarkers = /* @__PURE__ */ new Map();
+  let ownCount = 0, foreignCount = 0;
+  for (const u of rawUnits)
+    unitMarkers.set(
+      u.id,
+      u.ownerPlayerId === localId ? `U${++ownCount}` : `V${++foreignCount}`
+    );
+  const um = /* @__PURE__ */ new Map();
+  for (const u of rawUnits) {
+    const a = um.get(coordinateKey(u)) ?? [];
+    a.push(u);
+    um.set(coordinateKey(u), a);
+  }
+  const includedUnits = rawUnits.filter((u) => scopeKeys.has(coordinateKey(u))), includedCities = cities.filter((c) => scopeKeys.has(coordinateKey(c)));
+  const visible = cells.filter((c) => c.visibility === "visible").length, fog = cells.filter(
+    (c) => c.visibility === "fog" || c.visibility === "remembered"
+  ).length, missing = cells.filter((c) => c.visibility === "missing").length;
+  const extent = {
+    minX: cells.length ? Math.min(...cells.map((c) => c.displayX)) : 0,
+    maxX: cells.length ? Math.max(...cells.map((c) => c.displayX)) : 0,
+    minY: cells.length ? Math.min(...cells.map((c) => c.displayY)) : 0,
+    maxY: cells.length ? Math.max(...cells.map((c) => c.displayY)) : 0
+  };
+  const assetUris = /* @__PURE__ */ new Map(), labels = {}, missingIcons = /* @__PURE__ */ new Set();
+  for (const [field, icon2] of options2.icons) {
+    if (icon2.uri) assetUris.set(field, icon2.uri);
+    labels[field] = icon2.label;
+  }
+  const players = mapPlayers(s);
+  const esc = (s2) => String(s2).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  const text5 = (x, y, s2, size = 15, color = "#344959", bold = 500, anchor = "start") => `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" font-weight="${bold}" text-anchor="${anchor}">${esc(s2)}</text>`;
+  const R = overview ? Math.max(
+    2,
+    Math.min(
+      22,
+      940 / ((extent.maxX - extent.minX + 1.5) * Math.sqrt(3)),
+      840 / (1.5 * (extent.maxY - extent.minY) + 2)
+    )
+  ) : 74, W = Math.sqrt(3) * R;
+  const pt = (t) => {
+    const c = cellByKey.get(coordinateKey(t));
+    const x = c?.displayX ?? t.x, y = c?.displayY ?? t.y;
+    return {
+      x: 94 + (x - extent.minX + Math.abs(y) % 2 * 0.5) * W,
+      y: 139 + R + (extent.maxY - y) * R * 1.5
+    };
+  };
+  const verts = (p, r = R) => Array.from({ length: 6 }, (_, i) => {
+    const a = (i * 60 - 30) * Math.PI / 180;
+    return [p.x + r * Math.cos(a), p.y + r * Math.sin(a)];
+  });
+  const hex = (p, r = R) => verts(p, r).map((a) => a.join(",")).join(" ");
+  const icon = (field, x, y, size = 22, opacity = 1) => {
+    if (!assetUris.has(field)) {
+      missingIcons.add(field);
+      return `<rect x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" rx="3" fill="#fff" stroke="#647784"/>` + text5(
+        x,
+        y + 4,
+        mapLabel(field).slice(0, 3),
+        Math.min(size * 0.32, 11),
+        "#415663",
+        700,
+        "middle"
+      );
+    }
+    return `<image data-field="${esc(field)}" x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" opacity="${opacity}" href="${assetUris.get(field)}"/>`;
+  };
+  const badge = (id, x, y, size = 18, withId = true) => {
+    const p = players.get(id);
+    if (!p) return text5(x, y + 4, "?", 14, "#677886", 600, "middle");
+    let out = p.civilizationType && assetUris.has(p.civilizationType) ? icon(p.civilizationType, x, y, size) : `<circle cx="${x}" cy="${y}" r="${size / 2}" fill="white" stroke="${p.color}" stroke-width="2"/>` + text5(
+      x,
+      y + 4,
+      p.civilizationType ? mapLabel(p.civilizationType).slice(0, 2) : "?",
+      p.civilizationType ? 9 : 12,
+      p.color,
+      700,
+      "middle"
+    );
+    if (withId)
+      out += text5(x + size / 2 + 3, y + 5, `P${id}`, 12, p.color, 700);
+    return out;
+  };
+  const drawnGlyphs = /* @__PURE__ */ new Map();
+  function glyph(kind, x, y, size = 18, color = "#527555") {
+    const shapes = {
+      hill: "M-15 8Q-6-10 0 1Q8-9 15 8Z",
+      mountain: "M-16 11L-5-14 3 0 10-9 18 11Z",
+      forest: "M-8-13L-17 3H-11L-17 11H2L-4 3H1Z M9-9L2 3H6L1 11H20L14 3H18Z",
+      fresh: "M0-14Q-11 0-10 5A10 10 0 0 0 10 5Q11 0 0-14Z",
+      flood: "M-17-4Q-8-13 0-4T17-4 M-17 6Q-8-3 0 6T17 6",
+      volcano: "M-17 12L-5-8 5-8 17 12Z M-5-14L-8-21 M3-14L8-20",
+      marsh: "M-15 10H15 M-6 8V-10 M-6-3L-13-8 M6 8V-15 M6-4L13-10",
+      road: "M-15-3H15 M-15 3H15",
+      wonder: "M0-15L4-4 16-4 7 3 10 15 0 8-10 15-7 3-16-4-4-4Z"
+    };
+    const d = shapes[kind === "jungle" ? "forest" : kind];
+    if (!d) return "";
+    drawnGlyphs.set(kind, color);
+    return `<g transform="translate(${x},${y}) scale(${size / 32})"><path d="${d}" fill="${["hill", "mountain", "forest", "jungle", "fresh", "wonder"].includes(kind) ? color : "none"}" stroke="${color}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
+  }
+  function terrainColor(t) {
+    if (!t) return "#f6f7f8";
+    if (!t.visibleNow) return "#e3e6e8";
+    if (t.isWater) return "#dcecf6";
+    if (t.isMountain) return "#d9dce0";
+    const a = t.terrainType ?? "";
+    if (a.includes("SNOW")) return "#eff2f3";
+    if (a.includes("TUNDRA")) return "#e0e9e3";
+    if (a.includes("DESERT")) return "#f4e5c3";
+    if (a.includes("PLAINS")) return "#ecebcf";
+    return "#e0edd6";
+  }
+  function tileBase(q) {
+    const p = pt(q), t = tm.get(coordinateKey(q));
+    let a = `<g data-tile="${coordinateKey(q)}"><polygon points="${hex(p)}" fill="${terrainColor(t)}" stroke="#b3c0c8" stroke-width="${overview ? 0.6 : 1.25}"/>`;
+    if (!t)
+      a += `<polygon points="${hex(p)}" fill="${cellByKey.get(coordinateKey(q))?.visibility === "unexplored" ? "#ccd6df" : "url(#missing)"}"/>`;
+    else if (!t.visibleNow || t.historical)
+      a += `<polygon points="${hex(p)}" fill="url(#fog)"/>`;
+    if (!overview) {
+      a += text5(p.x, p.y - 57, coordinateKey(q), 12, "#5b7080", 600, "middle");
+      if (!t || !t.visibleNow)
+        a += text5(p.x, p.y + 2, "?", 26, "#7a8992", 600, "middle") + text5(
+          p.x,
+          p.y + 27,
+          t ? "\u8FF7\u96FE" : cellByKey.get(coordinateKey(q))?.visibility === "unexplored" ? "\u672A\u63A2\u7D22" : "\u7F3A\u6D4B",
+          12,
+          "#647986",
+          500,
+          "middle"
+        );
+      else if (t.ownerPlayerId !== void 0)
+        a += badge(t.ownerPlayerId, p.x - 22, p.y - 38, 18);
+      else
+        a += text5(
+          p.x - 22,
+          p.y - 34,
+          t.fieldStatus?.ownerPlayerId === "empty" ? "\u2205" : "?",
+          14,
+          "#6c7f8a",
+          700,
+          "middle"
+        );
+    }
+    return a + "</g>";
+  }
+  function neighbors(t) {
+    const a = t.y & 1;
+    return [
+      { x: t.x + 1, y: t.y },
+      { x: t.x + a, y: t.y - 1 },
+      { x: t.x + a - 1, y: t.y - 1 },
+      { x: t.x - 1, y: t.y },
+      { x: t.x + a - 1, y: t.y + 1 },
+      { x: t.x + a, y: t.y + 1 }
+    ];
+  }
+  function borders() {
+    let a = "";
+    for (const q of scope) {
+      const t = tm.get(coordinateKey(q));
+      if (!t?.visibleNow || t.ownerPlayerId === void 0) continue;
+      const v = verts(pt(q), R - (overview ? 2 : 5)), p = players.get(t.ownerPlayerId);
+      neighbors(q).forEach((n, i) => {
+        const normalized = normalizeCoordinate(s, n.x, n.y);
+        const nt = normalized ? tm.get(coordinateKey(normalized)) : void 0;
+        if (nt?.visibleNow && nt.ownerPlayerId === t.ownerPlayerId) return;
+        const certain = nt?.visibleNow && !nt.historical && !t.historical && (nt.ownerPlayerId !== void 0 || nt.fieldStatus?.ownerPlayerId === "empty");
+        a += `<path d="M${v[i].join(" ")}L${v[(i + 1) % 6].join(" ")}" fill="none" stroke="${p.color}" stroke-width="${overview ? 1.8 : 3}" ${certain ? "" : 'stroke-dasharray="4 3"'}/>`;
+      });
+    }
+    return a;
+  }
+  function riverEdges() {
+    let a = "";
+    for (const q of scope) {
+      const t = tm.get(coordinateKey(q));
+      if (!t?.visibleNow) continue;
+      const v = verts(pt(q));
+      for (const [field, color, width] of [
+        ["riverEdges", "#1687b2", overview ? 1.5 : 3.8],
+        ["cliffEdges", "#5d626b", overview ? 1.6 : 4.5]
+      ])
+        for (const edge of t[field] ?? []) {
+          const i = { W: 0, NW: 1, NE: 2 }[edge];
+          assert.notEqual(i, void 0);
+          a += `<line data-edge-source="${coordinateKey(t)}:${edge}" x1="${v[i][0]}" y1="${v[i][1]}" x2="${v[i + 1][0]}" y2="${v[i + 1][1]}" stroke="${color}" stroke-width="${width}" ${field === "cliffEdges" ? 'stroke-dasharray="2 3"' : ""} stroke-linecap="round"/>`;
+        }
+    }
+    return a;
+  }
+  const yy = [
+    "YIELD_FOOD",
+    "YIELD_PRODUCTION",
+    "YIELD_GOLD",
+    "YIELD_SCIENCE",
+    "YIELD_CULTURE",
+    "YIELD_FAITH"
+  ];
+  function localTile(q) {
+    const t = tm.get(coordinateKey(q)) ?? {};
+    if (!t.visibleNow && !(o.view === "operations" && (cm.has(coordinateKey(q)) || um.has(coordinateKey(q)))))
+      return "";
+    const p = pt(q);
+    let a = "";
+    if (t.isMountain) a += glyph("mountain", p.x, p.y - 20, 22, "#627079");
+    else if (t.isHills)
+      a += glyph(
+        "hill",
+        p.x - (t.featureType ? 16 : 0),
+        p.y - 18,
+        18,
+        "#8b7f60"
+      );
+    if (t.featureType?.includes("FLOODPLAINS"))
+      a += glyph("flood", p.x, p.y - 20, 21, "#7c9675");
+    else if (t.featureType === "FEATURE_JUNGLE")
+      a += glyph("jungle", p.x + (t.isHills ? 8 : 0), p.y - 20, 21, "#365f47");
+    else if (t.featureType === "FEATURE_FOREST")
+      a += glyph("forest", p.x + (t.isHills ? 8 : 0), p.y - 20, 21);
+    else if (t.featureType === "FEATURE_VOLCANO")
+      a += glyph("volcano", p.x, p.y - 20, 20, "#9d6e53");
+    else if (t.featureType === "FEATURE_MARSH")
+      a += glyph("marsh", p.x, p.y - 20, 20);
+    else if (t.isNaturalWonder)
+      a += glyph("wonder", p.x, p.y - 20, 22, "#b18926");
+    if (t.isFreshWater) a += glyph("fresh", p.x - 51, p.y - 17, 15, "#1687b2");
+    if (t.resourceType) a += icon(t.resourceType, p.x + 40, p.y - 26, 27);
+    const city = cm.get(coordinateKey(q)), here = um.get(coordinateKey(q)) ?? [];
+    if (o.view === "yields") {
+      yy.forEach((k, i) => {
+        const v = t.yields?.[k], x = p.x - 47 + i % 3 * 43, y = p.y + 8 + Math.floor(i / 3) * 27;
+        a += icon(k, x, y, 20, v === void 0 ? 0.32 : 1) + text5(
+          x + 13,
+          y + 6,
+          v === void 0 ? "?" : Number.isInteger(v) ? v : Number(v.toFixed(1)),
+          16,
+          v === void 0 ? "#7b8891" : "#203647",
+          v === void 0 ? 400 : 700
+        );
+      });
+      if (city)
+        a += text5(p.x, p.y + 64, city.name, 13, "#235c97", 700, "middle");
+    } else {
+      if (here.length) {
+        here.slice(0, 3).forEach((u, i) => {
+          const x = p.x + (i - (Math.min(here.length, 3) - 1) / 2) * 43, color = players.get(u.ownerPlayerId).color;
+          a += `<rect x="${x - 16}" y="${p.y - 7}" width="32" height="32" rx="3" fill="white" stroke="${color}" stroke-width="2"/>` + icon(u.type, x, p.y + 9, 28) + badge(u.ownerPlayerId, x + 14, p.y + 23, 13, false) + text5(x, p.y + 39, unitMarkers.get(u.id), 11, color, 700, "middle");
+        });
+        if (here.length > 3)
+          a += text5(p.x + 40, p.y - 22, `+${here.length - 3}`, 12);
+      }
+      const fac = t.districtType ?? t.improvementType;
+      if (fac)
+        a += icon(
+          fac,
+          p.x - (here.length ? 12 : 0),
+          p.y + (here.length ? 53 : 8),
+          here.length ? 21 : 34
+        );
+      if (t.routeType)
+        a += glyph(
+          "road",
+          p.x + (here.length ? 16 : 0),
+          p.y + 53,
+          19,
+          "#947245"
+        );
+      if (city)
+        a += text5(
+          p.x + (here.length ? 25 : 0),
+          p.y + (here.length ? 59 : 44),
+          city.marker,
+          12,
+          "#235c97",
+          700,
+          "middle"
+        );
+      if (!here.length && !fac)
+        a += text5(
+          p.x,
+          p.y + 12,
+          t.fieldStatus?.districtType === "empty" && t.fieldStatus?.improvementType === "empty" ? "\u2205" : "?",
+          16,
+          "#8d969c",
+          400,
+          "middle"
+        );
+    }
+    if (t.historical)
+      a += text5(
+        p.x + 39,
+        p.y - 42,
+        `T${t.observedTurn}`,
+        11,
+        "#5b586a",
+        700,
+        "middle"
+      );
+    return `<g data-content="${coordinateKey(q)}">${a}</g>`;
+  }
+  function overviewObjects() {
+    let a = "";
+    for (const q of scope) {
+      const t = tm.get(coordinateKey(q));
+      if (t?.visibleNow) {
+        const p = pt(q);
+        if (t.isMountain)
+          a += glyph("mountain", p.x, p.y, Math.max(4, R), "#627079");
+        else if (t.isHills)
+          a += glyph("hill", p.x, p.y, Math.max(4, R * 0.8), "#8b7f60");
+        if (t.featureType === "FEATURE_FOREST" || t.featureType === "FEATURE_JUNGLE")
+          a += glyph("forest", p.x, p.y, Math.max(4, R * 0.8));
+      }
+    }
+    for (const r of records(s.visibleMap?.worldIndex?.resources)) {
+      if (scopeKeys.has(coordinateKey(r))) {
+        const p = pt(r);
+        a += icon(r.resourceType, p.x, p.y, Math.max(8, Math.min(18, R)));
+      }
+    }
+    for (const c of includedCities) {
+      const p = pt(c);
+      a += icon("DISTRICT_CITY_CENTER", p.x, p.y, 22) + text5(
+        p.x + 13,
+        p.y - 7,
+        `${cm.get(coordinateKey(c))?.marker} ${c.name}`,
+        14,
+        "#234f7c",
+        700
+      );
+    }
+    for (const q of scope) {
+      const t = tm.get(coordinateKey(q));
+      if (t?.visibleNow && t.districtType === "DISTRICT_CITY_CENTER" && !cm.has(coordinateKey(q))) {
+        const p = pt(q);
+        a += icon("DISTRICT_CITY_CENTER", p.x, p.y, 19) + text5(
+          p.x + 11,
+          p.y - 9,
+          `P${t.ownerPlayerId ?? "?"}`,
+          11,
+          players.get(t.ownerPlayerId)?.color ?? "#6b7680",
+          700
+        );
+      }
+    }
+    for (const [coord, us] of um) {
+      if (!scopeKeys.has(coord)) continue;
+      const p = pt(us[0]);
+      us.forEach((u, i) => {
+        a += `<circle cx="${p.x + i * 5}" cy="${p.y + 6}" r="4" fill="${players.get(u.ownerPlayerId).color}" stroke="white" stroke-width="1"/>`;
+      });
+    }
+    return a;
+  }
+  function line(y) {
+    return `<path d="M1080 ${y}H1410" stroke="#c5d0d9"/>`;
+  }
+  const localOwners = [
+    .../* @__PURE__ */ new Set([
+      ...includedUnits.map((u) => u.ownerPlayerId),
+      ...scope.flatMap((q) => {
+        const id = tm.get(coordinateKey(q))?.ownerPlayerId;
+        return id === void 0 ? [] : [id];
+      })
+    ])
+  ];
+  function playerLegend(start) {
+    let a = "", row = 0;
+    for (const id of localOwners) {
+      const p = players.get(id), y = start + row++ * 36;
+      const name = labels[p.civilizationType ?? ""] ?? p.name ?? "?";
+      a += badge(id, 1091, y, 22) + text5(1130, y + 5, name, 16, p.color, 600);
+      a += text5(
+        1401,
+        y + 5,
+        p.relationship === "self" ? "\u5DF1\u65B9" : ["war", "at-war"].includes(p.relationship ?? "") ? "\u4EA4\u6218" : p.relationship === "met" ? "\u5DF2\u9047\u89C1" : "?",
+        14,
+        ["war", "at-war"].includes(p.relationship ?? "") ? "#b14a34" : "#667783",
+        500,
+        "end"
+      );
+    }
+    return { svg: a, bottom: start + row * 36 };
+  }
+  function sidebar() {
+    let a = text5(
+      1080,
+      139,
+      overview ? "\u6587\u660E" : o.view === "yields" ? "\u4EA7\u51FA" : "\u8BBE\u65BD",
+      21,
+      "#203c52",
+      700
+    ), y = 177;
+    if (o.view === "yields") {
+      yy.forEach((k, i) => {
+        const x = 1093 + i % 3 * 109, cy = 177 + Math.floor(i / 3) * 38;
+        a += icon(k, x, cy, 22) + text5(x + 18, cy + 5, labels[k], 16);
+      });
+      y = 246;
+    } else if (!overview) {
+      const fs = [
+        ...new Set(
+          scope.flatMap((q) => {
+            const t = tm.get(coordinateKey(q));
+            return t?.visibleNow ? [t.improvementType, t.districtType].filter(Boolean) : [];
+          })
+        )
+      ];
+      fs.slice(0, 8).forEach((f, i) => {
+        const x = 1093 + i % 2 * 163, cy = 177 + Math.floor(i / 2) * 38;
+        a += icon(f, x, cy, 27) + text5(
+          x + 20,
+          cy + 5,
+          labels[f] ?? f.replace(/.*?_/, "").slice(0, 7),
+          16
+        );
+      });
+      y = 177 + Math.ceil(Math.min(fs.length, 8) / 2) * 38 + 4;
+      const rs = [
+        ...new Set(
+          scope.flatMap(
+            (q) => tm.get(coordinateKey(q))?.resourceType ? [tm.get(coordinateKey(q))?.resourceType] : []
+          )
+        )
+      ];
+      if (rs.length) {
+        a += line(y) + text5(1080, y + 24, "\u8D44\u6E90", 16, "#203c52", 600);
+        y += 49;
+        rs.forEach((r, i) => {
+          const x = 1093 + i % 3 * 109, cy = y + Math.floor(i / 3) * 34;
+          a += icon(r, x, cy, 24) + text5(x + 18, cy + 5, labels[r] ?? r.replace("RESOURCE_", ""), 15);
+        });
+        y += Math.ceil(rs.length / 3) * 34;
+      }
+    }
+    a += line(y);
+    const pl = playerLegend(y + 31);
+    a += pl.svg;
+    y = pl.bottom + 10;
+    a += line(y);
+    y += 34;
+    if (overview) {
+      a += text5(1080, y, "\u57CE\u5E02", 19, "#203c52", 700);
+      y += 30;
+      for (const c of includedCities.slice(
+        0,
+        Math.max(0, Math.floor((960 - y) / 27))
+      )) {
+        a += text5(
+          1080,
+          y,
+          `${cm.get(coordinateKey(c))?.marker} ${c.name}  \u4EBA\u53E3 ${c.population}`,
+          17
+        );
+        y += 27;
+      }
+      a += text5(1080, y + 16, `\u89C6\u91CE ${visible} \xB7 \u8FF7\u96FE ${fog}`, 16, "#526878");
+      y += 49;
+      a += text5(1080, y, `\u7F3A\u6D4B ${missing}`, 16, "#526878");
+      y += 35;
+    } else if (o.view === "operations") {
+      const shown = Math.max(0, Math.min(9, Math.floor((990 - y) / 52)));
+      a += text5(
+        1080,
+        y,
+        `\u5355\u4F4D \xB7 ${Math.min(shown, includedUnits.length)}/${includedUnits.length}`,
+        19,
+        "#203c52",
+        700
+      );
+      y += 32;
+      for (const u of includedUnits.slice(0, shown)) {
+        a += icon(u.type, 1093, y, 24) + text5(
+          1112,
+          y + 5,
+          `${unitMarkers.get(u.id)} ${String(u.name ?? mapLabel(u.type)).slice(0, 13)} \xB7 P${u.ownerPlayerId}`,
+          15,
+          players.get(u.ownerPlayerId).color,
+          600
+        );
+        y += 23;
+        a += icon("damage", 1090, y, 18) + text5(1105, y + 5, u.damage ?? "?", 14) + icon("moves", 1163, y, 18) + text5(
+          1178,
+          y + 5,
+          u.movesRemaining === void 0 ? "?" : `${u.movesRemaining}/${u.maxMoves ?? "?"}`,
+          14
+        );
+        y += 29;
+      }
+    } else {
+      const rs = [
+        ...new Set(
+          scope.flatMap(
+            (q) => tm.get(coordinateKey(q))?.resourceType ? [tm.get(coordinateKey(q))?.resourceType] : []
+          )
+        )
+      ];
+      a += text5(1080, y, "\u8D44\u6E90", 19, "#203c52", 700);
+      y += 32;
+      rs.forEach((r, i) => {
+        const x = 1093 + i % 2 * 163, cy = y + Math.floor(i / 2) * 38;
+        a += icon(r, x, cy, 28) + text5(x + 22, cy + 5, labels[r] ?? r.replace("RESOURCE_", ""), 16);
+      });
+      y += Math.ceil(rs.length / 2) * 38 + 10;
+    }
+    if (o.view === "yields" && focus.name) {
+      a += line(y) + text5(1080, y + 34, focus.name, 20, "#203c52", 700);
+      y += 64;
+      for (const str of [
+        `\u4EBA\u53E3 ${focus.population} / \u4F4F\u623F ${focus.housing ?? "?"}`,
+        `\u5B9C\u5C45\u5EA6 ${focus.amenities ?? "?"} / \u9700\u8981 ${focus.amenitiesNeeded ?? "?"}`,
+        `${focus.currentProduction?.name ?? "\u751F\u4EA7\u672A\u77E5"} \xB7 ${focus.turnsUntilComplete ?? "?"} \u56DE\u5408`,
+        `${focus.currentProductionProgress ?? "?"} / ${focus.currentProductionCost ?? "?"} \u751F\u4EA7\u8FDB\u5EA6`
+      ]) {
+        a += text5(1080, y, str, 16);
+        y += 28;
+      }
+    }
+    return a;
+  }
+  function visualLegend() {
+    const head = 1080, row = 1111, gap = 29;
+    const columns = [24, 282, 550, 826, 1140];
+    let a = '<g id="visual-legend"><path d="M24 1052H1416" stroke="#bdcbd5"/>';
+    for (const x of [262, 530, 806, 1120])
+      a += `<path d="M${x} 1070V1253" stroke="#d7e0e6"/>`;
+    ["\u5730\u5F62", "\u5730\u8C8C", "\u7EBF\u6761", "\u5F52\u5C5E\u4E0E\u7F16\u53F7", "\u72B6\u6001"].forEach((label2, i) => {
+      a += text5(columns[i], head, label2, 17, "#203c52", 700);
+    });
+    const typeOf = (t) => t.isMountain ? "mountain" : t.isWater ? "water" : t.terrainType?.includes("SNOW") ? "snow" : t.terrainType?.includes("TUNDRA") ? "tundra" : t.terrainType?.includes("DESERT") ? "desert" : t.terrainType?.includes("PLAINS") ? "plains" : "grass";
+    const terrainTypes = /* @__PURE__ */ new Map();
+    for (const q of scope) {
+      const t = tm.get(coordinateKey(q));
+      if (t?.visibleNow && !terrainTypes.has(typeOf(t)))
+        terrainTypes.set(typeOf(t), t);
+    }
+    const terrainNames = {
+      mountain: "\u5C71\u8109",
+      grass: "\u8349\u539F",
+      plains: "\u5E73\u539F",
+      desert: "\u6C99\u6F20",
+      tundra: "\u51BB\u571F",
+      snow: "\u96EA\u5730",
+      water: "\u6C34\u57DF"
+    };
+    [...terrainTypes.entries()].forEach(([k, t], i) => {
+      const x = columns[0] + i % 2 * 122, y = row + Math.floor(i / 2) * gap;
+      a += `<polygon points="${hex({ x: x + 12, y: y - 4 }, 10)}" fill="${terrainColor(t)}" stroke="#a6b6c2"/>` + text5(x + 29, y + 1, terrainNames[k], 15);
+    });
+    const terrainRows = Math.ceil(terrainTypes.size / 2);
+    a += text5(
+      columns[0],
+      row + terrainRows * gap + 7,
+      "x,y  \u5730\u5757\u5750\u6807",
+      14,
+      "#526878"
+    );
+    a += text5(
+      columns[0],
+      row + terrainRows * gap + 34,
+      "\u2191  y \u589E\u5927\u65B9\u5411",
+      14,
+      "#526878"
+    );
+    const names2 = {
+      jungle: "\u96E8\u6797",
+      hill: "\u4E18\u9675",
+      mountain: "\u5C71\u8109",
+      forest: "\u68EE\u6797",
+      fresh: "\u6DE1\u6C34",
+      flood: "\u6CDB\u6EE5\u5E73\u539F",
+      volcano: "\u706B\u5C71",
+      marsh: "\u6CBC\u6CFD",
+      wonder: "\u81EA\u7136\u5947\u89C2"
+    };
+    const features = [...drawnGlyphs.entries()].filter(([k]) => k !== "road");
+    features.forEach(([k, color], i) => {
+      const x = columns[1] + i % 2 * 125, y = row + Math.floor(i / 2) * gap;
+      a += glyph(k, x + 13, y - 4, 23, color) + text5(x + 30, y + 1, names2[k], 14);
+    });
+    let li = 0;
+    const localColor = players.get(localId).color;
+    const item = (label2, draw) => {
+      const y = row + li++ * gap;
+      return draw(columns[2] + 2, y - 5) + text5(columns[2] + 47, y + 1, label2, 14);
+    };
+    if (scope.some(
+      (q) => tm.get(coordinateKey(q))?.visibleNow && tm.get(coordinateKey(q))?.riverEdges?.length
+    ))
+      a += item(
+        "\u6CB3\u6D41 \xB7 \u683C\u8FB9",
+        (x, y) => `<path d="M${x} ${y}H${x + 34}" stroke="#1687b2" stroke-width="3.8" stroke-linecap="round"/>`
+      );
+    if (scope.some(
+      (q) => tm.get(coordinateKey(q))?.visibleNow && tm.get(coordinateKey(q))?.cliffEdges?.length
+    ))
+      a += item(
+        "\u60AC\u5D16 \xB7 \u683C\u8FB9",
+        (x, y) => `<path d="M${x} ${y}H${x + 34}" stroke="#5d626b" stroke-width="4.5" stroke-dasharray="2 3"/>`
+      );
+    if (drawnGlyphs.has("road"))
+      a += item(
+        "\u9053\u8DEF \xB7 \u683C\u5185",
+        (x, y) => glyph("road", x + 17, y, 29, drawnGlyphs.get("road"))
+      );
+    a += item(
+      "\u56FD\u754C \xB7 \u6587\u660E\u8272",
+      (x, y) => `<path d="M${x} ${y}H${x + 34}" stroke="${localColor}" stroke-width="3"/>`
+    );
+    a += item(
+      "\u5386\u53F2 / \u90BB\u683C\u5F52\u5C5E\u672A\u77E5",
+      (x, y) => `<path d="M${x} ${y}H${x + 34}" stroke="${localColor}" stroke-width="3" stroke-dasharray="4 3"/>`
+    );
+    a += item(
+      "\u516D\u8FB9\u683C\u8FB9\u7EBF",
+      (x, y) => `<path d="M${x} ${y}H${x + 34}" stroke="#b3c0c8" stroke-width="1.25"/>`
+    );
+    const markX = columns[3];
+    if (overview) {
+      a += `<circle cx="${markX + 13}" cy="${row - 4}" r="4" fill="${localColor}" stroke="white"/>` + text5(markX + 35, row + 1, "\u5355\u4F4D \xB7 \u6587\u660E\u8272", 14);
+      a += icon("DISTRICT_CITY_CENTER", markX + 13, row + gap - 4, 22) + text5(markX + 35, row + gap + 1, "\u57CE\u5E02", 14);
+    } else {
+      a += `<polygon points="${hex({ x: markX + 16, y: row - 4 }, 16)}" fill="#e0edd6" stroke="#b3c0c8"/>` + badge(localId, markX + 16, row - 8, 13, false) + text5(markX + 45, row + 1, "\u683C\u9876\u5FBD\u8BB0 \xB7 \u5730\u5757\u5F52\u5C5E", 14);
+      a += `<rect x="${markX + 1}" y="${row + gap - 17}" width="29" height="27" rx="3" fill="#fff" stroke="${localColor}" stroke-width="2"/>` + icon("UNIT_ARCHER", markX + 15, row + gap - 4, 22) + badge(localId, markX + 28, row + gap + 7, 12, false) + text5(markX + 45, row + gap + 1, "\u5355\u4F4D\u89D2\u6807 \xB7 \u5355\u4F4D\u5F52\u5C5E", 14);
+    }
+    a += text5(markX, row + gap * 2 + 1, "C# \u57CE\u5E02    P# \u73A9\u5BB6", 14);
+    if (!overview)
+      a += text5(markX, row + gap * 3 + 1, "U# \u5DF1\u65B9\u5355\u4F4D   V# \u5916\u65B9\u5355\u4F4D", 14);
+    const statusX = columns[4];
+    [
+      [
+        "\u89C6\u91CE",
+        terrainColor({ visibleNow: true, terrainType: "TERRAIN_GRASS" })
+      ],
+      ["\u8FF7\u96FE", "url(#fog)"],
+      ["\u672A\u63A2\u7D22", "#ccd6df"],
+      ["\u7F3A\u6D4B", "url(#missing)"]
+    ].forEach(([label2, fill], i) => {
+      const y = row + i * gap;
+      a += `<polygon points="${hex({ x: statusX + 13, y: y - 4 }, 11)}" fill="${i === 1 ? "#e3e6e8" : fill}" stroke="#a6b6c2"/>`;
+      if (i === 1)
+        a += `<polygon points="${hex({ x: statusX + 13, y: y - 4 }, 11)}" fill="${fill}"/>`;
+      a += text5(statusX + 36, y + 1, label2, 14);
+    });
+    a += text5(statusX + 8, row + gap * 4 + 1, "?", 18, "#667886", 700) + text5(statusX + 36, row + gap * 4 + 1, "\u672A\u77E5\u6570\u503C / \u8EAB\u4EFD", 14);
+    if (o.view === "operations") {
+      a += icon("damage", statusX + 13, row + gap * 5 - 4, 18) + text5(statusX + 36, row + gap * 5 + 1, "\u5DF2\u53D7\u4F24\u5BB3", 14);
+      a += icon("moves", statusX + 137, row + gap * 5 - 4, 18) + text5(statusX + 154, row + gap * 5 + 1, "\u5269\u4F59/\u6700\u5927", 14);
+    }
+    a += text5(
+      24,
+      1284,
+      `\u89C6\u91CE ${visible} \xB7 \u8FF7\u96FE ${fog} \xB7 \u672A\u63A2\u7D22 ${cells.filter((c) => c.visibility === "unexplored").length} \xB7 \u7F3A\u6D4B ${missing}    T# \u4E0A\u6B21\u89C2\u6D4B\u56DE\u5408    \u2205 \u5DF2\u786E\u8BA4\u7A7A    0 \u5DF2\u786E\u8BA4\u96F6`,
+      14,
+      "#667886"
+    );
+    return a + "</g>";
+  }
+  const label = (o.title ?? (overview ? "\u4E16\u754C" : `${focus.name ?? "\u533A\u57DF"} \xB7 ${o.view === "yields" ? "\u4EA7\u51FA" : "\u8BBE\u65BD\u4E0E\u5355\u4F4D"}`)) + (options2.pageCount && options2.pageCount > 1 ? ` \xB7 ${options2.page}/${options2.pageCount}` : "");
+  const stamp = s.exportedAt.replace("T", " ").slice(0, 16);
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1310" viewBox="0 0 1440 1310"><title>${esc(label)}</title><defs><style>text{font-family:'Noto Sans CJK SC',sans-serif;font-variant-numeric:tabular-nums}</style><pattern id="fog" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V10" stroke="#96a3af" stroke-width="1.5" opacity=".45"/></pattern><pattern id="missing" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r=".65" fill="#bcc5cc"/></pattern></defs><rect width="1440" height="1310" fill="#f8fafb"/>`;
+  svg += text5(24, 37, label, 28, "#163548", 700) + text5(24, 69, `\u7B2C ${s.session.gameTurn} \u56DE\u5408`, 17, "#526879");
+  svg += text5(1411, 37, stamp, 15, "#667886", 500, "end");
+  if (!overview)
+    svg += text5(
+      1411,
+      69,
+      `${focus.x ?? ""},${focus.y ?? ""} \xB7 \u534A\u5F84 ${radius}`,
+      15,
+      "#667886",
+      500,
+      "end"
+    );
+  svg += '<path d="M24 110H1416 M1050 125V1030" stroke="#bfcbd5"/>';
+  svg += scope.map(tileBase).join("");
+  svg += overview ? overviewObjects() : scope.map(localTile).join("");
+  svg += borders() + riverEdges() + sidebar();
+  svg += visualLegend();
+  svg += "</svg>";
+  return { svg, missingIcons: [...missingIcons] };
+}
+
+// tools/render-map/src/rasterize.ts
+import { readFile as readFile3 } from "node:fs/promises";
+import { fileURLToPath as fileURLToPath2 } from "node:url";
+
+// node_modules/@resvg/resvg-wasm/index.mjs
+var wasm;
+var heap = new Array(128).fill(void 0);
+heap.push(void 0, null, true, false);
+var heap_next = heap.length;
+function addHeapObject(obj) {
+  if (heap_next === heap.length)
+    heap.push(heap.length + 1);
+  const idx = heap_next;
+  heap_next = heap[idx];
+  heap[idx] = obj;
+  return idx;
+}
+function getObject(idx) {
+  return heap[idx];
+}
+function dropObject(idx) {
+  if (idx < 132)
+    return;
+  heap[idx] = heap_next;
+  heap_next = idx;
+}
+function takeObject(idx) {
+  const ret = getObject(idx);
+  dropObject(idx);
+  return ret;
+}
+var WASM_VECTOR_LEN = 0;
+var cachedUint8Memory0 = null;
+function getUint8Memory0() {
+  if (cachedUint8Memory0 === null || cachedUint8Memory0.byteLength === 0) {
+    cachedUint8Memory0 = new Uint8Array(wasm.memory.buffer);
+  }
+  return cachedUint8Memory0;
+}
+var cachedTextEncoder = typeof TextEncoder !== "undefined" ? new TextEncoder("utf-8") : { encode: () => {
+  throw Error("TextEncoder not available");
+} };
+var encodeString = typeof cachedTextEncoder.encodeInto === "function" ? function(arg, view) {
+  return cachedTextEncoder.encodeInto(arg, view);
+} : function(arg, view) {
+  const buf = cachedTextEncoder.encode(arg);
+  view.set(buf);
+  return {
+    read: arg.length,
+    written: buf.length
+  };
+};
+function passStringToWasm0(arg, malloc, realloc) {
+  if (realloc === void 0) {
+    const buf = cachedTextEncoder.encode(arg);
+    const ptr2 = malloc(buf.length, 1) >>> 0;
+    getUint8Memory0().subarray(ptr2, ptr2 + buf.length).set(buf);
+    WASM_VECTOR_LEN = buf.length;
+    return ptr2;
+  }
+  let len = arg.length;
+  let ptr = malloc(len, 1) >>> 0;
+  const mem = getUint8Memory0();
+  let offset = 0;
+  for (; offset < len; offset++) {
+    const code = arg.charCodeAt(offset);
+    if (code > 127)
+      break;
+    mem[ptr + offset] = code;
+  }
+  if (offset !== len) {
+    if (offset !== 0) {
+      arg = arg.slice(offset);
+    }
+    ptr = realloc(ptr, len, len = offset + arg.length * 3, 1) >>> 0;
+    const view = getUint8Memory0().subarray(ptr + offset, ptr + len);
+    const ret = encodeString(arg, view);
+    offset += ret.written;
+    ptr = realloc(ptr, len, offset, 1) >>> 0;
+  }
+  WASM_VECTOR_LEN = offset;
+  return ptr;
+}
+function isLikeNone(x) {
+  return x === void 0 || x === null;
+}
+var cachedInt32Memory0 = null;
+function getInt32Memory0() {
+  if (cachedInt32Memory0 === null || cachedInt32Memory0.byteLength === 0) {
+    cachedInt32Memory0 = new Int32Array(wasm.memory.buffer);
+  }
+  return cachedInt32Memory0;
+}
+var cachedTextDecoder = typeof TextDecoder !== "undefined" ? new TextDecoder("utf-8", { ignoreBOM: true, fatal: true }) : { decode: () => {
+  throw Error("TextDecoder not available");
+} };
+if (typeof TextDecoder !== "undefined") {
+  cachedTextDecoder.decode();
+}
+function getStringFromWasm0(ptr, len) {
+  ptr = ptr >>> 0;
+  return cachedTextDecoder.decode(getUint8Memory0().subarray(ptr, ptr + len));
+}
+function _assertClass(instance, klass) {
+  if (!(instance instanceof klass)) {
+    throw new Error(`expected instance of ${klass.name}`);
+  }
+  return instance.ptr;
+}
+function handleError(f, args) {
+  try {
+    return f.apply(this, args);
+  } catch (e) {
+    wasm.__wbindgen_exn_store(addHeapObject(e));
   }
 }
-function paint(rgb, width, height, x, y, color) {
-  if (x < 0 || y < 0 || x >= width || y >= height) return;
-  const offset = (y * width + x) * 3;
-  rgb[offset] = color[0];
-  rgb[offset + 1] = color[1];
-  rgb[offset + 2] = color[2];
-}
-function parseColor(value) {
-  return [Number.parseInt(value.slice(1, 3), 16), Number.parseInt(value.slice(3, 5), 16), Number.parseInt(value.slice(5, 7), 16)];
-}
-function encodePng(width, height, rgb) {
-  const raw = Buffer.alloc((width * 3 + 1) * height);
-  for (let y = 0; y < height; y += 1) {
-    const rowStart = y * (width * 3 + 1);
-    raw[rowStart] = 0;
-    rgb.subarray(y * width * 3, (y + 1) * width * 3).forEach((value, index) => {
-      raw[rowStart + 1 + index] = value;
-    });
+var BBoxFinalization = typeof FinalizationRegistry === "undefined" ? { register: () => {
+}, unregister: () => {
+} } : new FinalizationRegistry((ptr) => wasm.__wbg_bbox_free(ptr >>> 0));
+var BBox = class _BBox {
+  static __wrap(ptr) {
+    ptr = ptr >>> 0;
+    const obj = Object.create(_BBox.prototype);
+    obj.__wbg_ptr = ptr;
+    BBoxFinalization.register(obj, obj.__wbg_ptr, obj);
+    return obj;
   }
-  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(width, 0);
-  header.writeUInt32BE(height, 4);
-  header[8] = 8;
-  header[9] = 2;
-  return Buffer.concat([
-    signature,
-    chunk("IHDR", header),
-    chunk("IDAT", deflateSync(raw)),
-    chunk("IEND", Buffer.alloc(0))
+  __destroy_into_raw() {
+    const ptr = this.__wbg_ptr;
+    this.__wbg_ptr = 0;
+    BBoxFinalization.unregister(this);
+    return ptr;
+  }
+  free() {
+    const ptr = this.__destroy_into_raw();
+    wasm.__wbg_bbox_free(ptr);
+  }
+  /**
+  * @returns {number}
+  */
+  get x() {
+    const ret = wasm.__wbg_get_bbox_x(this.__wbg_ptr);
+    return ret;
+  }
+  /**
+  * @param {number} arg0
+  */
+  set x(arg0) {
+    wasm.__wbg_set_bbox_x(this.__wbg_ptr, arg0);
+  }
+  /**
+  * @returns {number}
+  */
+  get y() {
+    const ret = wasm.__wbg_get_bbox_y(this.__wbg_ptr);
+    return ret;
+  }
+  /**
+  * @param {number} arg0
+  */
+  set y(arg0) {
+    wasm.__wbg_set_bbox_y(this.__wbg_ptr, arg0);
+  }
+  /**
+  * @returns {number}
+  */
+  get width() {
+    const ret = wasm.__wbg_get_bbox_width(this.__wbg_ptr);
+    return ret;
+  }
+  /**
+  * @param {number} arg0
+  */
+  set width(arg0) {
+    wasm.__wbg_set_bbox_width(this.__wbg_ptr, arg0);
+  }
+  /**
+  * @returns {number}
+  */
+  get height() {
+    const ret = wasm.__wbg_get_bbox_height(this.__wbg_ptr);
+    return ret;
+  }
+  /**
+  * @param {number} arg0
+  */
+  set height(arg0) {
+    wasm.__wbg_set_bbox_height(this.__wbg_ptr, arg0);
+  }
+};
+var RenderedImageFinalization = typeof FinalizationRegistry === "undefined" ? { register: () => {
+}, unregister: () => {
+} } : new FinalizationRegistry((ptr) => wasm.__wbg_renderedimage_free(ptr >>> 0));
+var RenderedImage = class _RenderedImage {
+  static __wrap(ptr) {
+    ptr = ptr >>> 0;
+    const obj = Object.create(_RenderedImage.prototype);
+    obj.__wbg_ptr = ptr;
+    RenderedImageFinalization.register(obj, obj.__wbg_ptr, obj);
+    return obj;
+  }
+  __destroy_into_raw() {
+    const ptr = this.__wbg_ptr;
+    this.__wbg_ptr = 0;
+    RenderedImageFinalization.unregister(this);
+    return ptr;
+  }
+  free() {
+    const ptr = this.__destroy_into_raw();
+    wasm.__wbg_renderedimage_free(ptr);
+  }
+  /**
+  * Get the PNG width
+  * @returns {number}
+  */
+  get width() {
+    const ret = wasm.renderedimage_width(this.__wbg_ptr);
+    return ret >>> 0;
+  }
+  /**
+  * Get the PNG height
+  * @returns {number}
+  */
+  get height() {
+    const ret = wasm.renderedimage_height(this.__wbg_ptr);
+    return ret >>> 0;
+  }
+  /**
+  * Write the image data to Uint8Array
+  * @returns {Uint8Array}
+  */
+  asPng() {
+    try {
+      const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+      wasm.renderedimage_asPng(retptr, this.__wbg_ptr);
+      var r0 = getInt32Memory0()[retptr / 4 + 0];
+      var r1 = getInt32Memory0()[retptr / 4 + 1];
+      var r2 = getInt32Memory0()[retptr / 4 + 2];
+      if (r2) {
+        throw takeObject(r1);
+      }
+      return takeObject(r0);
+    } finally {
+      wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+  }
+  /**
+  * Get the RGBA pixels of the image
+  * @returns {Uint8Array}
+  */
+  get pixels() {
+    const ret = wasm.renderedimage_pixels(this.__wbg_ptr);
+    return takeObject(ret);
+  }
+};
+var ResvgFinalization = typeof FinalizationRegistry === "undefined" ? { register: () => {
+}, unregister: () => {
+} } : new FinalizationRegistry((ptr) => wasm.__wbg_resvg_free(ptr >>> 0));
+var Resvg = class {
+  __destroy_into_raw() {
+    const ptr = this.__wbg_ptr;
+    this.__wbg_ptr = 0;
+    ResvgFinalization.unregister(this);
+    return ptr;
+  }
+  free() {
+    const ptr = this.__destroy_into_raw();
+    wasm.__wbg_resvg_free(ptr);
+  }
+  /**
+  * @param {Uint8Array | string} svg
+  * @param {string | undefined} [options]
+  * @param {Array<any> | undefined} [custom_font_buffers]
+  */
+  constructor(svg, options2, custom_font_buffers) {
+    try {
+      const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+      var ptr0 = isLikeNone(options2) ? 0 : passStringToWasm0(options2, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+      var len0 = WASM_VECTOR_LEN;
+      wasm.resvg_new(retptr, addHeapObject(svg), ptr0, len0, isLikeNone(custom_font_buffers) ? 0 : addHeapObject(custom_font_buffers));
+      var r0 = getInt32Memory0()[retptr / 4 + 0];
+      var r1 = getInt32Memory0()[retptr / 4 + 1];
+      var r2 = getInt32Memory0()[retptr / 4 + 2];
+      if (r2) {
+        throw takeObject(r1);
+      }
+      this.__wbg_ptr = r0 >>> 0;
+      return this;
+    } finally {
+      wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+  }
+  /**
+  * Get the SVG width
+  * @returns {number}
+  */
+  get width() {
+    const ret = wasm.resvg_width(this.__wbg_ptr);
+    return ret;
+  }
+  /**
+  * Get the SVG height
+  * @returns {number}
+  */
+  get height() {
+    const ret = wasm.resvg_height(this.__wbg_ptr);
+    return ret;
+  }
+  /**
+  * Renders an SVG in Wasm
+  * @returns {RenderedImage}
+  */
+  render() {
+    try {
+      const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+      wasm.resvg_render(retptr, this.__wbg_ptr);
+      var r0 = getInt32Memory0()[retptr / 4 + 0];
+      var r1 = getInt32Memory0()[retptr / 4 + 1];
+      var r2 = getInt32Memory0()[retptr / 4 + 2];
+      if (r2) {
+        throw takeObject(r1);
+      }
+      return RenderedImage.__wrap(r0);
+    } finally {
+      wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+  }
+  /**
+  * Output usvg-simplified SVG string
+  * @returns {string}
+  */
+  toString() {
+    let deferred1_0;
+    let deferred1_1;
+    try {
+      const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+      wasm.resvg_toString(retptr, this.__wbg_ptr);
+      var r0 = getInt32Memory0()[retptr / 4 + 0];
+      var r1 = getInt32Memory0()[retptr / 4 + 1];
+      deferred1_0 = r0;
+      deferred1_1 = r1;
+      return getStringFromWasm0(r0, r1);
+    } finally {
+      wasm.__wbindgen_add_to_stack_pointer(16);
+      wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+    }
+  }
+  /**
+  * Calculate a maximum bounding box of all visible elements in this SVG.
+  *
+  * Note: path bounding box are approx values.
+  * @returns {BBox | undefined}
+  */
+  innerBBox() {
+    const ret = wasm.resvg_innerBBox(this.__wbg_ptr);
+    return ret === 0 ? void 0 : BBox.__wrap(ret);
+  }
+  /**
+  * Calculate a maximum bounding box of all visible elements in this SVG.
+  * This will first apply transform.
+  * Similar to `SVGGraphicsElement.getBBox()` DOM API.
+  * @returns {BBox | undefined}
+  */
+  getBBox() {
+    const ret = wasm.resvg_getBBox(this.__wbg_ptr);
+    return ret === 0 ? void 0 : BBox.__wrap(ret);
+  }
+  /**
+  * Use a given `BBox` to crop the svg. Currently this method simply changes
+  * the viewbox/size of the svg and do not move the elements for simplicity
+  * @param {BBox} bbox
+  */
+  cropByBBox(bbox) {
+    _assertClass(bbox, BBox);
+    wasm.resvg_cropByBBox(this.__wbg_ptr, bbox.__wbg_ptr);
+  }
+  /**
+  * @returns {Array<any>}
+  */
+  imagesToResolve() {
+    try {
+      const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+      wasm.resvg_imagesToResolve(retptr, this.__wbg_ptr);
+      var r0 = getInt32Memory0()[retptr / 4 + 0];
+      var r1 = getInt32Memory0()[retptr / 4 + 1];
+      var r2 = getInt32Memory0()[retptr / 4 + 2];
+      if (r2) {
+        throw takeObject(r1);
+      }
+      return takeObject(r0);
+    } finally {
+      wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+  }
+  /**
+  * @param {string} href
+  * @param {Uint8Array} buffer
+  */
+  resolveImage(href, buffer) {
+    try {
+      const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+      const ptr0 = passStringToWasm0(href, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+      const len0 = WASM_VECTOR_LEN;
+      wasm.resvg_resolveImage(retptr, this.__wbg_ptr, ptr0, len0, addHeapObject(buffer));
+      var r0 = getInt32Memory0()[retptr / 4 + 0];
+      var r1 = getInt32Memory0()[retptr / 4 + 1];
+      if (r1) {
+        throw takeObject(r0);
+      }
+    } finally {
+      wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+  }
+};
+async function __wbg_load(module, imports) {
+  if (typeof Response === "function" && module instanceof Response) {
+    if (typeof WebAssembly.instantiateStreaming === "function") {
+      try {
+        return await WebAssembly.instantiateStreaming(module, imports);
+      } catch (e) {
+        if (module.headers.get("Content-Type") != "application/wasm") {
+          console.warn("`WebAssembly.instantiateStreaming` failed because your server does not serve wasm with `application/wasm` MIME type. Falling back to `WebAssembly.instantiate` which is slower. Original error:\n", e);
+        } else {
+          throw e;
+        }
+      }
+    }
+    const bytes = await module.arrayBuffer();
+    return await WebAssembly.instantiate(bytes, imports);
+  } else {
+    const instance = await WebAssembly.instantiate(module, imports);
+    if (instance instanceof WebAssembly.Instance) {
+      return { instance, module };
+    } else {
+      return instance;
+    }
+  }
+}
+function __wbg_get_imports() {
+  const imports = {};
+  imports.wbg = {};
+  imports.wbg.__wbg_new_28c511d9baebfa89 = function(arg0, arg1) {
+    const ret = new Error(getStringFromWasm0(arg0, arg1));
+    return addHeapObject(ret);
+  };
+  imports.wbg.__wbindgen_memory = function() {
+    const ret = wasm.memory;
+    return addHeapObject(ret);
+  };
+  imports.wbg.__wbg_buffer_12d079cc21e14bdb = function(arg0) {
+    const ret = getObject(arg0).buffer;
+    return addHeapObject(ret);
+  };
+  imports.wbg.__wbg_newwithbyteoffsetandlength_aa4a17c33a06e5cb = function(arg0, arg1, arg2) {
+    const ret = new Uint8Array(getObject(arg0), arg1 >>> 0, arg2 >>> 0);
+    return addHeapObject(ret);
+  };
+  imports.wbg.__wbindgen_object_drop_ref = function(arg0) {
+    takeObject(arg0);
+  };
+  imports.wbg.__wbg_new_63b92bc8671ed464 = function(arg0) {
+    const ret = new Uint8Array(getObject(arg0));
+    return addHeapObject(ret);
+  };
+  imports.wbg.__wbg_values_839f3396d5aac002 = function(arg0) {
+    const ret = getObject(arg0).values();
+    return addHeapObject(ret);
+  };
+  imports.wbg.__wbg_next_196c84450b364254 = function() {
+    return handleError(function(arg0) {
+      const ret = getObject(arg0).next();
+      return addHeapObject(ret);
+    }, arguments);
+  };
+  imports.wbg.__wbg_done_298b57d23c0fc80c = function(arg0) {
+    const ret = getObject(arg0).done;
+    return ret;
+  };
+  imports.wbg.__wbg_value_d93c65011f51a456 = function(arg0) {
+    const ret = getObject(arg0).value;
+    return addHeapObject(ret);
+  };
+  imports.wbg.__wbg_instanceof_Uint8Array_2b3bbecd033d19f6 = function(arg0) {
+    let result;
+    try {
+      result = getObject(arg0) instanceof Uint8Array;
+    } catch (_) {
+      result = false;
+    }
+    const ret = result;
+    return ret;
+  };
+  imports.wbg.__wbindgen_string_get = function(arg0, arg1) {
+    const obj = getObject(arg1);
+    const ret = typeof obj === "string" ? obj : void 0;
+    var ptr1 = isLikeNone(ret) ? 0 : passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    var len1 = WASM_VECTOR_LEN;
+    getInt32Memory0()[arg0 / 4 + 1] = len1;
+    getInt32Memory0()[arg0 / 4 + 0] = ptr1;
+  };
+  imports.wbg.__wbg_new_16b304a2cfa7ff4a = function() {
+    const ret = new Array();
+    return addHeapObject(ret);
+  };
+  imports.wbg.__wbindgen_string_new = function(arg0, arg1) {
+    const ret = getStringFromWasm0(arg0, arg1);
+    return addHeapObject(ret);
+  };
+  imports.wbg.__wbg_push_a5b05aedc7234f9f = function(arg0, arg1) {
+    const ret = getObject(arg0).push(getObject(arg1));
+    return ret;
+  };
+  imports.wbg.__wbg_length_c20a40f15020d68a = function(arg0) {
+    const ret = getObject(arg0).length;
+    return ret;
+  };
+  imports.wbg.__wbg_set_a47bac70306a19a7 = function(arg0, arg1, arg2) {
+    getObject(arg0).set(getObject(arg1), arg2 >>> 0);
+  };
+  imports.wbg.__wbindgen_throw = function(arg0, arg1) {
+    throw new Error(getStringFromWasm0(arg0, arg1));
+  };
+  return imports;
+}
+function __wbg_init_memory(imports, maybe_memory) {
+}
+function __wbg_finalize_init(instance, module) {
+  wasm = instance.exports;
+  __wbg_init.__wbindgen_wasm_module = module;
+  cachedInt32Memory0 = null;
+  cachedUint8Memory0 = null;
+  return wasm;
+}
+async function __wbg_init(input) {
+  if (wasm !== void 0)
+    return wasm;
+  if (typeof input === "undefined") {
+    input = new URL("index_bg.wasm", void 0);
+  }
+  const imports = __wbg_get_imports();
+  if (typeof input === "string" || typeof Request === "function" && input instanceof Request || typeof URL === "function" && input instanceof URL) {
+    input = fetch(input);
+  }
+  __wbg_init_memory(imports);
+  const { instance, module } = await __wbg_load(await input, imports);
+  return __wbg_finalize_init(instance, module);
+}
+var dist_default = __wbg_init;
+var initialized = false;
+var initWasm = async (module_or_path) => {
+  if (initialized) {
+    throw new Error("Already initialized. The `initWasm()` function can be used only once.");
+  }
+  await dist_default(await module_or_path);
+  initialized = true;
+};
+var Resvg2 = class extends Resvg {
+  /**
+   * @param {Uint8Array | string} svg
+   * @param {ResvgRenderOptions | undefined} options
+   */
+  constructor(svg, options2) {
+    if (!initialized)
+      throw new Error("Wasm has not been initialized. Call `initWasm()` function.");
+    const font = options2?.font;
+    if (!!font && isCustomFontsOptions(font)) {
+      const serializableOptions = {
+        ...options2,
+        font: {
+          ...font,
+          fontBuffers: void 0
+        }
+      };
+      super(svg, JSON.stringify(serializableOptions), font.fontBuffers);
+    } else {
+      super(svg, JSON.stringify(options2));
+    }
+  }
+};
+function isCustomFontsOptions(value) {
+  return Object.prototype.hasOwnProperty.call(value, "fontBuffers");
+}
+
+// tools/render-map/src/rasterize.ts
+var ready;
+async function rendererAsset(name) {
+  const candidates = [
+    new URL(`../assets/render/${name}`, import.meta.url),
+    new URL(`../../../skill/assets/render/${name}`, import.meta.url),
+    new URL(`../../../../skill/assets/render/${name}`, import.meta.url)
+  ];
+  for (const candidate of candidates) {
+    try {
+      return await readFile3(fileURLToPath2(candidate));
+    } catch {
+    }
+  }
+  throw new Error(
+    `Missing bundled renderer asset: ${name}. Reinstall the complete Skill directory.`
+  );
+}
+async function initialize() {
+  const [wasm2, font] = await Promise.all([
+    rendererAsset("resvg.wasm"),
+    rendererAsset("NotoSansCJKsc-Regular.otf")
   ]);
+  await initWasm(wasm2);
+  return font;
 }
-function chunk(type, data) {
-  const length = Buffer.alloc(4);
-  length.writeUInt32BE(data.length);
-  const body = Buffer.concat([Buffer.from(type), data]);
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(body) >>> 0);
-  return Buffer.concat([length, body, crc]);
+async function rasterizeSvg(svg) {
+  ready ??= initialize();
+  const font = await ready;
+  const renderer = new Resvg2(svg, {
+    font: {
+      fontBuffers: [font],
+      defaultFontFamily: "Noto Sans CJK SC",
+      sansSerifFamily: "Noto Sans CJK SC"
+    },
+    fitTo: { mode: "original" }
+  });
+  try {
+    const result = renderer.render();
+    try {
+      return {
+        png: Buffer.from(result.asPng()),
+        width: result.width,
+        height: result.height
+      };
+    } finally {
+      result.free();
+    }
+  } finally {
+    renderer.free();
+  }
 }
 
 // tools/copilot/src/map-view.ts
@@ -12995,13 +14889,17 @@ var DEFAULT_MAP_RADIUS = { region: 8, local: 5 };
 function parseMapSpec(spec) {
   const parts = spec.split(":").map((part) => part.trim()).filter((part) => part.length > 0);
   const level = parts[0];
-  if (level !== "world" && level !== "region" && level !== "local") return { error: `\u672A\u77E5\u5730\u56FE\u5C42\u7EA7 ${spec}` };
+  if (level !== "world" && level !== "region" && level !== "local")
+    return { error: `\u672A\u77E5\u5730\u56FE\u5C42\u7EA7 ${spec}` };
   if (level === "world") {
     if (parts.length === 1) return { level };
     const marked = parts[1] === "mark";
     const kind2 = marked ? parts[2] : parts[1];
     if (!isFocusKind(kind2)) return { error: `world \u6807\u8BB0\u65E0\u6CD5\u89E3\u6790\uFF1A${spec}` };
-    return { level, mark: { kind: kind2, value: parts.slice(marked ? 3 : 2).join(":") } };
+    return {
+      level,
+      mark: { kind: kind2, value: parts.slice(marked ? 3 : 2).join(":") }
+    };
   }
   if (parts.length === 1) return { level };
   const kind = parts[1];
@@ -13018,70 +14916,209 @@ function parseMapSpec(spec) {
   }
   return { level, focus: { kind, value: rest.join(":") }, radius };
 }
-function hexDistance(left, right) {
-  const a = oddRToCube(left.x, left.y);
-  const b = oddRToCube(right.x, right.y);
-  return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.z - b.z));
-}
-async function buildMapViews(snapshot, specs, outputDir) {
-  const views = [];
-  const gaps = [];
-  await mkdir(outputDir, { recursive: true });
+async function buildMapViews(snapshot, specs, outputDir, iconOptions = {}) {
+  const views = [], gaps = [];
+  await mkdir2(outputDir, { recursive: true });
+  if (!moduleCurrent(snapshot, "visibleMap"))
+    return { views, gaps: ["visibleMap \u5C1A\u65E0\u672C\u56DE\u5408\u6570\u636E\u3002"] };
+  const players = mapPlayers(snapshot);
+  const iconFields = /* @__PURE__ */ new Set([
+    "YIELD_FOOD",
+    "YIELD_PRODUCTION",
+    "YIELD_GOLD",
+    "YIELD_SCIENCE",
+    "YIELD_CULTURE",
+    "YIELD_FAITH",
+    "DISTRICT_CITY_CENTER",
+    "UNIT_ARCHER",
+    "damage",
+    "moves"
+  ]);
+  const allCells = mapCells(snapshot);
+  for (const c of allCells)
+    for (const field of ["resourceType", "districtType", "improvementType"])
+      if (c.facts?.[field]) iconFields.add(c.facts[field]);
+  for (const p of players.values())
+    if (p.civilizationType) iconFields.add(p.civilizationType);
+  const units = moduleCurrent(snapshot, "units") ? records(snapshot.units) : [];
+  const ownCities = moduleCurrent(snapshot, "cities") ? records(snapshot.cities) : [];
+  const cities = [
+    ...ownCities,
+    ...records(snapshot.visibleMap?.worldIndex?.cities).filter(
+      (c) => !ownCities.some((o) => coordinateKey(o) === coordinateKey(c))
+    )
+  ];
+  for (const u of units) iconFields.add(u.type);
+  for (const r of records(snapshot.visibleMap?.worldIndex?.resources))
+    if (r.resourceType) iconFields.add(r.resourceType);
+  const icons = await resolveMapIcons([...iconFields], iconOptions);
+  const missingIcons = /* @__PURE__ */ new Set();
+  const identity = {
+    exportId: snapshot.source.exportId,
+    sessionId: snapshot.session.sessionId,
+    gameTurn: snapshot.session.gameTurn,
+    localPlayerId: snapshot.localPlayer.localPlayerId
+  };
+  let own = 0, foreign = 0;
+  const markedUnits = units.map((u) => ({
+    ...u,
+    marker: u.ownerPlayerId === identity.localPlayerId ? `U${++own}` : `V${++foreign}`
+  }));
+  const markedCities = cities.map((c, i) => ({
+    ...c,
+    marker: `C${i + 1}`
+  }));
+  if (snapshot.visibleMap.truncated)
+    gaps.push(
+      `\u5730\u56FE\u6E90\u6570\u636E\u622A\u65AD\uFF1A${snapshot.visibleMap.tiles.length} \u4E2A\u5730\u5757\uFF0C\u914D\u7F6E\u4E0A\u9650 ${snapshot.visibleMap.tileLimit ?? "?"}\u3002`
+    );
+  if (snapshot.visibleMap.worldIndex?.truncated)
+    gaps.push("\u4E16\u754C\u7D22\u5F15\u5DF2\u622A\u65AD\uFF0C\u7D22\u5F15\u4E4B\u5916\u4FDD\u6301\u672A\u77E5\u3002");
   for (const [index, spec] of specs.entries()) {
     const parsed = parseMapSpec(spec);
     if ("error" in parsed) {
       gaps.push(parsed.error);
       continue;
     }
-    const focus = parsed.level === "world" ? parsed.mark ? resolveFocus(snapshot, parsed.mark) : void 0 : resolveFocus(snapshot, parsed.focus ?? { kind: "selection", value: "" });
-    if (focus && "error" in focus) {
-      gaps.push(focus.error);
+    const resolved = parsed.level === "world" ? parsed.mark ? resolveFocus(snapshot, parsed.mark) : void 0 : resolveFocus(
+      snapshot,
+      parsed.focus ?? { kind: "selection", value: "" }
+    );
+    if (resolved && "error" in resolved) {
+      gaps.push(resolved.error);
       continue;
     }
-    const radiusResult = parsed.level === "world" ? void 0 : clampRadius(parsed.radius, parsed.level);
-    if (radiusResult && radiusResult.note) gaps.push(radiusResult.note);
-    const radius = radiusResult?.radius;
-    const disk = focus && radius !== void 0 && "x" in focus ? coordsInRadius(focus, radius) : void 0;
-    const tiles = tilesIn(snapshot, disk);
-    const cities = entitiesIn(arrayOf2(snapshot.cities), disk);
-    const units = entitiesIn(arrayOf2(snapshot.units), disk);
-    const rings = disk && parsed.level !== "world" ? settleRings(snapshot, disk, parsed.level, focus && "x" in focus ? focus : void 0) : [];
-    const worldIndex = parsed.level === "world" ? worldIndexOf(snapshot) : { cities: [], resources: [] };
-    const bounds = disk ? boundsOf(disk) : unionBounds(
-      exportedBounds(snapshot) ?? boundsOf(tiles.flatMap((tile) => Number.isInteger(tile.x) && Number.isInteger(tile.y) ? [{ x: tile.x, y: tile.y }] : [])),
-      [...worldIndex.cities, ...worldIndex.resources]
-    );
-    const stem = path3.join(outputDir, `${parsed.level}-${index + 1}`);
-    const pngPath = `${stem}.png`;
-    const svgPath = `${stem}.svg`;
-    const rendered = await renderSnapshotMapObject(snapshot, {
-      level: parsed.level,
-      bounds,
-      disk,
-      rings,
-      tileSize: parsed.level === "world" ? 18 : parsed.level === "region" ? 28 : 42
-    });
-    await writeFile2(svgPath, rendered.svg, "utf8");
-    await writeFile2(pngPath, renderHexPng({
-      bounds,
-      tileSize: parsed.level === "world" ? 18 : parsed.level === "region" ? 28 : 42,
-      hexes: pngHexes(tiles, cities, units, disk ?? [], rings, worldIndex)
-    }));
-    const missingTiles = disk ? disk.length - tiles.length : 0;
-    views.push({
-      level: parsed.level,
-      radius,
-      focus: focus && "x" in focus ? focus : void 0,
-      image: { path: pngPath, svgPath, tiles: tiles.length, missingTiles },
-      places: placesFor(snapshot, parsed.level, tiles, cities, units, focus && "x" in focus ? focus : void 0, worldIndex)
-    });
+    const focus = resolved;
+    const limit = parsed.level === "world" ? void 0 : clampRadius(parsed.radius, parsed.level);
+    if (limit?.note) gaps.push(limit.note);
+    const radius = limit?.radius;
+    const cells = parsed.level === "world" ? allCells : mapCells(snapshot, focus, radius);
+    const pages = parsed.level === "world" ? [cells] : paginateCells(cells);
+    for (const [pageIndex, pageCells] of pages.entries()) {
+      const keys = new Set(pageCells.map(coordinateKey));
+      const pageUnits = markedUnits.filter((u) => keys.has(coordinateKey(u))), pageCities = markedCities.filter((c) => keys.has(coordinateKey(c)));
+      const layers = parsed.level === "world" ? ["overview"] : ["yields", "operations"];
+      for (const layer of layers) {
+        let stem = path4.join(
+          outputDir,
+          `${parsed.level}-${index + 1}-${layer}-${pageIndex + 1}`
+        );
+        const focusedEntity = focus?.kind === "city" ? ownCities.find((c) => c.id === focus.id) : void 0;
+        const { svg, missingIcons: missing } = renderAtlasSvg(snapshot, {
+          layer,
+          cells: pageCells,
+          focus: { ...focusedEntity, ...focus },
+          radius,
+          icons,
+          page: pageIndex + 1,
+          pageCount: pages.length
+        });
+        missing.forEach((f) => missingIcons.add(f));
+        const rendered = await rasterizeSvg(svg);
+        const sha256 = createHash2("sha256").update(rendered.png).digest("hex");
+        stem += `-${sha256.slice(0, 12)}`;
+        const image = {
+          path: `${stem}.png`,
+          svgPath: `${stem}.svg`,
+          tiles: pageCells.filter((c) => c.facts || c.visibility === "fog").length,
+          missingTiles: pageCells.filter((c) => c.visibility === "missing").length,
+          width: rendered.width,
+          height: rendered.height,
+          sha256
+        };
+        const dataPath = `${stem}.json`;
+        const places = {
+          cities: pageCities.map((c) => ({
+            marker: c.marker,
+            id: c.id,
+            name: c.name,
+            x: c.x,
+            y: c.y,
+            ownerPlayerId: c.ownerPlayerId
+          })),
+          units: pageUnits.map((u) => ({
+            marker: u.marker,
+            id: u.id,
+            name: u.name,
+            x: u.x,
+            y: u.y,
+            ownerPlayerId: u.ownerPlayerId
+          }))
+        };
+        if (parsed.level !== "world")
+          places.tiles = pageCells.map((c) => ({
+            x: c.x,
+            y: c.y,
+            visibility: c.visibility,
+            observedTurn: c.observedTurn
+          }));
+        const data = {
+          identity,
+          level: parsed.level,
+          layer,
+          page: pageIndex + 1,
+          pageCount: pages.length,
+          focus,
+          radius,
+          image,
+          players: [...players.values()],
+          cells: pageCells,
+          units: pageUnits,
+          cities: pageCities,
+          worldResources: records(
+            snapshot.visibleMap?.worldIndex?.resources
+          ).filter((r) => keys.has(coordinateKey(r))),
+          icons: [...icons.values()].map(({ uri, ...metadata }) => metadata),
+          missingIcons: missing,
+          coverage: {
+            truncated: snapshot.visibleMap.truncated,
+            exportedTiles: snapshot.visibleMap.tiles.length,
+            revealedTiles: snapshot.visibleMap.revealedTileCount
+          },
+          legend: {
+            coordinates: "odd-r; +y north; river W=east, NW=southeast, NE=southwest",
+            ownership: "tile badge=tile owner; unit badge=unit owner; P#=player; C#=city; U#=own unit; V#=visible foreign unit",
+            values: "0=observed zero; \u2205=observed empty; ?=unknown",
+            history: "hatched terrain and T#=last observed turn; historical facts may have changed",
+            borders: "solid=observed border; dashed=adjacent ownership unknown or historical"
+          }
+        };
+        await writeFile3(image.svgPath, svg, "utf8");
+        await writeFile3(image.path, rendered.png);
+        await writeFile3(dataPath, JSON.stringify(data, null, 2), "utf8");
+        views.push({
+          level: parsed.level,
+          layer,
+          radius,
+          focus,
+          page: pageIndex + 1,
+          pageCount: pages.length,
+          identity,
+          image,
+          dataPath,
+          places
+        });
+      }
+    }
   }
+  if (missingIcons.size)
+    gaps.push(
+      `\u90E8\u5206\u56FE\u6807\u4F7F\u7528\u540D\u79F0\u7F29\u5199\uFF1A${[...missingIcons].join(", ")}\u3002\u5B8C\u6574\u7C7B\u578B\u548C\u6765\u6E90\u89C1\u5730\u56FE dataPath\u3002`
+    );
   return { views, gaps };
 }
 function clampRadius(radius, level) {
   const requested = radius ?? DEFAULT_MAP_RADIUS[level];
-  if (!Number.isInteger(requested) || requested < 1) return { radius: DEFAULT_MAP_RADIUS[level], note: `\u534A\u5F84 ${String(radius)} \u65E0\u6548\uFF0C\u5DF2\u6539\u7528 ${DEFAULT_MAP_RADIUS[level]}\u3002` };
-  if (requested > MAX_MAP_RADIUS) return { radius: MAX_MAP_RADIUS, note: `\u534A\u5F84 ${requested} \u8D85\u8FC7\u5355\u6B21\u4E0A\u9650\uFF0C\u5DF2\u6539\u4E3A ${MAX_MAP_RADIUS}\u3002` };
+  if (!Number.isInteger(requested) || requested < 1)
+    return {
+      radius: DEFAULT_MAP_RADIUS[level],
+      note: `\u534A\u5F84 ${String(radius)} \u65E0\u6548\uFF0C\u5DF2\u6539\u7528 ${DEFAULT_MAP_RADIUS[level]}\u3002`
+    };
+  if (requested > MAX_MAP_RADIUS)
+    return {
+      radius: MAX_MAP_RADIUS,
+      note: `\u534A\u5F84 ${requested} \u8D85\u8FC7\u5355\u6B21\u4E0A\u9650\uFF0C\u5DF2\u6539\u4E3A ${MAX_MAP_RADIUS}\u3002`
+    };
   return { radius: requested };
 }
 function resolveFocus(snapshot, focus) {
@@ -13096,215 +15133,45 @@ function resolveFocus(snapshot, focus) {
     const unit = selectedUnit ? arrayOf2(snapshot.units).find((item) => item.id === selectedUnit) : void 0;
     const city = selectedCity ? arrayOf2(snapshot.cities).find((item) => item.id === selectedCity) : void 0;
     const entity = unit ?? city;
-    if (!entity || !Number.isInteger(entity.x) || !Number.isInteger(entity.y)) return { error: "\u5F53\u524D\u6CA1\u6709\u9009\u4E2D\u7684\u57CE\u5E02\u6216\u5355\u4F4D\u3002" };
-    return { kind: unit ? "unit" : "city", id: text3(entity.id), name: text3(entity.name), x: entity.x, y: entity.y };
+    if (!entity || !Number.isInteger(entity.x) || !Number.isInteger(entity.y))
+      return { error: "\u5F53\u524D\u6CA1\u6709\u9009\u4E2D\u7684\u57CE\u5E02\u6216\u5355\u4F4D\u3002" };
+    return {
+      kind: unit ? "unit" : "city",
+      id: text3(entity.id),
+      name: text3(entity.name),
+      x: entity.x,
+      y: entity.y
+    };
   }
   const entities = focus.kind === "city" ? arrayOf2(snapshot.cities) : arrayOf2(snapshot.units);
   const found = matchEntity(entities, focus.value);
   if ("error" in found) return found;
-  return { kind: focus.kind, id: text3(found.entity.id), name: text3(found.entity.name), x: numberOf(found.entity.x), y: numberOf(found.entity.y) };
+  return {
+    kind: focus.kind,
+    id: text3(found.entity.id),
+    name: text3(found.entity.name),
+    x: numberOf(found.entity.x),
+    y: numberOf(found.entity.y)
+  };
 }
 function matchEntity(entities, value) {
   const exactId = entities.find((entity) => entity.id === value);
   if (exactId) return { entity: exactId };
   const exactName = entities.filter((entity) => entity.name === value);
   if (exactName.length === 1) return { entity: exactName[0] };
-  const contains = entities.filter((entity) => typeof entity.name === "string" && entity.name.includes(value));
+  const contains = entities.filter(
+    (entity) => typeof entity.name === "string" && entity.name.includes(value)
+  );
   if (contains.length === 1) return { entity: contains[0] };
   const matched = exactName.length > 1 ? exactName : contains;
   const label = (entity) => `${entity.name ?? entity.type ?? "\u672A\u547D\u540D"} id=${entity.id ?? "?"} (${entity.x},${entity.y}) owner=${entity.ownerPlayerId ?? "?"}`;
-  if (matched.length > 1) return { error: `\u300C${value}\u300D\u5BF9\u5E94\u591A\u4E2A\u76EE\u6807\uFF1A${matched.map(label).join("\uFF1B")}` };
-  return { error: `\u627E\u4E0D\u5230\u300C${value}\u300D\u3002\u53EF\u9009\uFF1A${entities.map(label).join("\uFF1B") || "\u65E0"}` };
-}
-function placesFor(snapshot, level, tiles, cities, units, focus, worldIndex = { cities: [], resources: [] }) {
-  const indexedCities = level === "world" && worldIndex.cities.length > 0 ? worldIndex.cities : cities;
-  const places = {
-    cities: indexedCities.map((city, index) => ({
-      marker: index + 1,
-      name: city.name,
-      id: city.id,
-      x: city.x,
-      y: city.y,
-      population: city.population,
-      owner: describeOwner(city.ownerPlayerId, snapshot)
-    })),
-    units: units.map((unit) => ({
-      name: unit.name,
-      id: unit.id,
-      type: readableName(text3(unit.type)),
-      x: unit.x,
-      y: unit.y,
-      owner: describeOwner(unit.ownerPlayerId, snapshot),
-      own: unit.visibility === "own",
-      ...level === "local" && unit.visibility === "own" ? { movesRemaining: unit.movesRemaining, combatStrength: unit.combatStrength, promotions: unit.promotions } : {}
-    })),
-    resources: (level === "world" && worldIndex.resources.length > 0 ? worldIndex.resources : tiles.filter((tile) => resourceClass(text3(tile.resourceType)) && (level !== "world" || resourceClass(text3(tile.resourceType)) !== "bonus"))).map((tile, index) => ({
-      marker: index + 1,
-      name: readableName(text3(tile.resourceType)),
-      class: resourceClass(text3(tile.resourceType)),
-      x: tile.x,
-      y: tile.y,
-      ...level === "local" ? { amount: tile.resourceAmount } : {}
-    }))
-  };
-  if (level === "world") {
-    places.wonders = tiles.filter((tile) => tile.isNaturalWonder === true).map((tile) => ({ name: readableName(text3(tile.featureType)), x: tile.x, y: tile.y }));
-    return places;
-  }
-  places.tiles = tiles.map((tile) => compactTile(tile, level));
-  if (level === "local") {
-    const city = focus?.kind === "city" ? cities.find((item) => item.id === focus.id) ?? cities[0] : void 0;
-    if (city) {
-      places.cityCard = {
-        name: city.name,
-        population: city.population,
-        housing: city.housing,
-        amenities: city.amenities,
-        districts: city.districts,
-        buildings: city.buildings,
-        currentProduction: city.currentProduction
-      };
-    }
-  }
-  return places;
-}
-function compactTile(tile, level) {
-  const compact = {
-    x: tile.x,
-    y: tile.y,
-    terrain: readableName(text3(tile.terrainType)),
-    feature: readableName(text3(tile.featureType)),
-    resource: readableName(text3(tile.resourceType)),
-    freshWater: tile.isFreshWater === true,
-    river: tile.isRiver === true,
-    hills: tile.isHills === true,
-    mountain: tile.isMountain === true,
-    improvement: readableName(text3(tile.improvementType)),
-    route: readableName(text3(tile.routeType)),
-    district: readableName(text3(tile.districtType)),
-    ownerPlayerId: tile.ownerPlayerId
-  };
-  if (level === "local") {
-    compact.yields = tile.yields;
-    compact.appeal = tile.appeal;
-    compact.riverEdges = tile.riverEdges;
-    compact.cliffEdges = tile.cliffEdges;
-    compact.resourceAmount = tile.resourceAmount;
-  }
-  return compact;
-}
-function pngHexes(tiles, cities, units, disk, rings, worldIndex = { cities: [], resources: [] }) {
-  const tileByKey = new Map(tiles.map((tile) => [`${tile.x},${tile.y}`, tile]));
-  const cityKeys = new Set([...cities, ...worldIndex.cities].map((city) => `${city.x},${city.y}`));
-  const cityMarkers = new Map(worldIndex.cities.map((city, index) => [`${city.x},${city.y}`, index + 1]));
-  const resourceMarkers = new Map(worldIndex.resources.map((resource, index) => [`${resource.x},${resource.y}`, index + 1]));
-  const unitByKey = new Map(units.map((unit) => [`${unit.x},${unit.y}`, unit]));
-  const ringByKey = new Map(rings.map((ring) => [`${ring.x},${ring.y}`, ring.kind]));
-  const coords = disk.length > 0 ? disk : tiles.map((tile) => ({ x: numberOf(tile.x), y: numberOf(tile.y) }));
-  const seen = new Set(coords.map((coord) => `${coord.x},${coord.y}`));
-  for (const marker of [...worldIndex.cities, ...worldIndex.resources]) {
-    const key = `${marker.x},${marker.y}`;
-    if (!seen.has(key) && Number.isInteger(marker.x) && Number.isInteger(marker.y)) {
-      coords.push({ x: marker.x, y: marker.y });
-      seen.add(key);
-    }
-  }
-  return coords.map((coord) => {
-    const tile = tileByKey.get(`${coord.x},${coord.y}`);
-    const unit = unitByKey.get(`${coord.x},${coord.y}`);
-    const resource = resourceClass(text3(tile?.resourceType));
-    const ring = ringByKey.get(`${coord.x},${coord.y}`);
+  if (matched.length > 1)
     return {
-      x: coord.x,
-      y: coord.y,
-      fill: tile ? terrainColor(text3(tile.terrainType), tile.isMountain === true) : "#d9d9d9",
-      stroke: ring === "settle" ? "#2f9e44" : ring === "blocked" ? "#e8590c" : typeof tile?.ownerPlayerId === "number" ? ownerColor(tile.ownerPlayerId) : void 0,
-      missing: !tile,
-      mark: cityKeys.has(`${coord.x},${coord.y}`) ? "city" : unit?.visibility === "own" ? "own-unit" : unit ? "foreign-unit" : resource === "strategic" ? "strategic" : resource === "luxury" ? "luxury" : void 0,
-      marker: cityMarkers.get(`${coord.x},${coord.y}`) ?? resourceMarkers.get(`${coord.x},${coord.y}`)
+      error: `\u300C${value}\u300D\u5BF9\u5E94\u591A\u4E2A\u76EE\u6807\uFF1A${matched.map(label).join("\uFF1B")}`
     };
-  });
-}
-function worldIndexOf(snapshot) {
   return {
-    cities: arrayOf2(snapshot.visibleMap?.worldIndex?.cities),
-    resources: arrayOf2(snapshot.visibleMap?.worldIndex?.resources).filter((resource) => resourceClass(text3(resource.resourceType)) !== "bonus")
+    error: `\u627E\u4E0D\u5230\u300C${value}\u300D\u3002\u53EF\u9009\uFF1A${entities.map(label).join("\uFF1B") || "\u65E0"}`
   };
-}
-function unionBounds(base, extra) {
-  const coords = extra.flatMap((item) => Number.isInteger(item.x) && Number.isInteger(item.y) ? [{ x: item.x, y: item.y }] : []);
-  if (coords.length === 0) return base;
-  return boundsOf([
-    { x: base.minX, y: base.minY },
-    { x: base.maxX, y: base.maxY },
-    ...coords
-  ]);
-}
-function settleRings(snapshot, disk, level, focus) {
-  const cities = arrayOf2(snapshot.cities).filter((city) => Number.isInteger(city.x) && Number.isInteger(city.y));
-  const rings = [];
-  for (const coord of disk) {
-    if (level === "local" && focus?.kind === "city" && hexDistance(coord, focus) <= 3) {
-      rings.push({ ...coord, kind: "workable" });
-      continue;
-    }
-    const nearest = cities.reduce((best, city) => Math.min(best, hexDistance(coord, { x: city.x, y: city.y })), Number.POSITIVE_INFINITY);
-    if (nearest === 3) rings.push({ ...coord, kind: "blocked" });
-    if (nearest === 4) rings.push({ ...coord, kind: "settle" });
-  }
-  return rings;
-}
-function coordsInRadius(center, radius) {
-  const coords = [];
-  for (let y = center.y - radius; y <= center.y + radius; y += 1) {
-    for (let x = center.x - radius; x <= center.x + radius; x += 1) {
-      if (hexDistance(center, { x, y }) <= radius) coords.push({ x, y });
-    }
-  }
-  return coords;
-}
-function tilesIn(snapshot, disk) {
-  const tiles = arrayOf2(snapshot.visibleMap?.tiles);
-  if (!disk) return tiles;
-  const keys = new Set(disk.map((coord) => `${coord.x},${coord.y}`));
-  return tiles.filter((tile) => keys.has(`${tile.x},${tile.y}`));
-}
-function entitiesIn(entities, disk) {
-  if (!disk) return entities;
-  const keys = new Set(disk.map((coord) => `${coord.x},${coord.y}`));
-  return entities.filter((entity) => keys.has(`${entity.x},${entity.y}`));
-}
-function exportedBounds(snapshot) {
-  const bounds = snapshot.visibleMap?.bounds;
-  if (!bounds || ![bounds.minX, bounds.maxX, bounds.minY, bounds.maxY].every((value) => Number.isInteger(value))) return void 0;
-  return bounds;
-}
-function boundsOf(coords) {
-  if (coords.length === 0) return { minX: 0, maxX: 0, minY: 0, maxY: 0 };
-  return {
-    minX: Math.min(...coords.map((coord) => coord.x)),
-    maxX: Math.max(...coords.map((coord) => coord.x)),
-    minY: Math.min(...coords.map((coord) => coord.y)),
-    maxY: Math.max(...coords.map((coord) => coord.y))
-  };
-}
-function terrainColor(terrain, mountain) {
-  if (mountain || terrain?.includes("MOUNTAIN") || terrain?.includes("HILL")) return "#b7b7a4";
-  if (terrain?.includes("COAST") || terrain?.includes("OCEAN")) return "#8ecae6";
-  if (terrain?.includes("DESERT")) return "#e9d8a6";
-  if (terrain?.includes("TUNDRA") || terrain?.includes("SNOW")) return "#d9e2ec";
-  if (terrain?.includes("PLAINS")) return "#c9d787";
-  if (terrain?.includes("GRASS")) return "#a7d489";
-  return "#d7d2c8";
-}
-function ownerColor(playerId) {
-  return ["#2f80ed", "#d64545", "#9b51e0", "#27ae60", "#f2994a", "#2d9cdb"][Math.abs(playerId) % 6];
-}
-function oddRToCube(col, row) {
-  const parity = Math.abs(row) % 2;
-  const x = col - Math.floor((row - parity) / 2);
-  const z = row;
-  return { x, y: -x - z, z };
 }
 function arrayOf2(value) {
   return Array.isArray(value) ? value.filter((item) => item && typeof item === "object") : [];
@@ -13320,14 +15187,14 @@ function numberOf(value) {
 }
 
 // tools/copilot/src/prepare.ts
-import { createHash as createHash2 } from "node:crypto";
-import { mkdir as mkdir3, readFile as readFile3, rm } from "node:fs/promises";
+import { createHash as createHash4 } from "node:crypto";
+import { mkdir as mkdir4, readFile as readFile5, rm } from "node:fs/promises";
 
 // tools/bridge/src/bridge.ts
-import { readFile as readFile2 } from "node:fs/promises";
+import { readFile as readFile4 } from "node:fs/promises";
 
 // tools/bridge/src/parser.ts
-import { TextDecoder } from "node:util";
+import { TextDecoder as TextDecoder2 } from "node:util";
 
 // tools/bridge/src/protocol.ts
 var SNAPSHOT_BEGIN = `${LOG_MARKER_PREFIX}_SNAPSHOT_BEGIN`;
@@ -13369,10 +15236,10 @@ function parseLogContent(content) {
       continue;
     }
     if (marker === SNAPSHOT_CHUNK) {
-      const chunk2 = assertChunk(payload, lineNumber);
-      const parsed2 = ensureExport(exportsById, chunk2.exportId, lineNumber);
-      if (parsed2.end) parsed2.issues.push(`line ${lineNumber}: chunk appeared after end for exportId ${chunk2.exportId}`);
-      parsed2.chunks.push(chunk2);
+      const chunk = assertChunk(payload, lineNumber);
+      const parsed2 = ensureExport(exportsById, chunk.exportId, lineNumber);
+      if (parsed2.end) parsed2.issues.push(`line ${lineNumber}: chunk appeared after end for exportId ${chunk.exportId}`);
+      parsed2.chunks.push(chunk);
       parsed2.lineNumbers.push(lineNumber);
       continue;
     }
@@ -13459,7 +15326,7 @@ function assembleExport(parsed) {
   }
   const structureIssue = getChunkStructureIssue(parsed);
   if (structureIssue) throw new BridgeParseError(structureIssue);
-  const payloadBase64 = [...parsed.chunks].sort((a, b) => a.index - b.index).map((chunk2) => chunk2.data).join("");
+  const payloadBase64 = [...parsed.chunks].sort((a, b) => a.index - b.index).map((chunk) => chunk.data).join("");
   if (!isCanonicalBase64(payloadBase64)) {
     throw new BridgeParseError(`Export ${begin.exportId} contains invalid or non-canonical Base64 data.`);
   }
@@ -13471,7 +15338,7 @@ function assembleExport(parsed) {
   }
   let jsonText;
   try {
-    jsonText = new TextDecoder("utf-8", { fatal: true }).decode(jsonBytes);
+    jsonText = new TextDecoder2("utf-8", { fatal: true }).decode(jsonBytes);
   } catch (error) {
     throw new BridgeParseError(`Export ${begin.exportId} decoded payload is not valid UTF-8: ${error.message}`);
   }
@@ -13532,11 +15399,11 @@ function assertBegin(value, lineNumber) {
 }
 function assertChunk(value, lineNumber) {
   const payload = assertObject(value, lineNumber, SNAPSHOT_CHUNK);
-  const chunk2 = payload;
-  if (typeof chunk2.exportId !== "string" || chunk2.exportId.length === 0 || !Number.isSafeInteger(chunk2.index) || chunk2.index < 0 || typeof chunk2.data !== "string") {
+  const chunk = payload;
+  if (typeof chunk.exportId !== "string" || chunk.exportId.length === 0 || !Number.isSafeInteger(chunk.index) || chunk.index < 0 || typeof chunk.data !== "string") {
     throw new BridgeParseError(`line ${lineNumber}: invalid ${SNAPSHOT_CHUNK} payload shape.`);
   }
-  return chunk2;
+  return chunk;
 }
 function assertEnd(value, lineNumber) {
   const payload = assertObject(value, lineNumber, SNAPSHOT_END);
@@ -13570,37 +15437,37 @@ function getChunkStructureIssue(parsed) {
     return `Export ${begin.exportId} expected ${begin.chunkCount} chunks but found ${chunks.length}.`;
   }
   const seen = /* @__PURE__ */ new Set();
-  for (const chunk2 of chunks) {
-    if (chunk2.index < 0 || chunk2.index >= begin.chunkCount) {
-      return `Export ${begin.exportId} has out-of-range chunk index ${chunk2.index}.`;
+  for (const chunk of chunks) {
+    if (chunk.index < 0 || chunk.index >= begin.chunkCount) {
+      return `Export ${begin.exportId} has out-of-range chunk index ${chunk.index}.`;
     }
-    if (seen.has(chunk2.index)) {
-      return `Export ${begin.exportId} has duplicate chunk index ${chunk2.index}.`;
+    if (seen.has(chunk.index)) {
+      return `Export ${begin.exportId} has duplicate chunk index ${chunk.index}.`;
     }
-    seen.add(chunk2.index);
+    seen.add(chunk.index);
   }
   return void 0;
 }
 
 // tools/bridge/src/writer.ts
-import { createHash } from "node:crypto";
-import { mkdir as mkdir2, rename, writeFile as writeFile3 } from "node:fs/promises";
-import path4 from "node:path";
+import { createHash as createHash3 } from "node:crypto";
+import { mkdir as mkdir3, rename as rename2, writeFile as writeFile4 } from "node:fs/promises";
+import path5 from "node:path";
 async function writeSnapshotOutputs(snapshot, outputDir, metadata) {
   const typed = snapshot;
   const sessionId = sanitizePathPart(String(typed.session?.sessionId ?? "unknown-session"));
   const gameTurn = Number.isInteger(typed.session?.gameTurn) ? String(typed.session?.gameTurn).padStart(4, "0") : "turn";
   const localPlayerId = Number.isInteger(typed.localPlayer?.localPlayerId) ? String(typed.localPlayer?.localPlayerId) : "unknown-player";
   const exportId = sanitizePathPart(metadata.exportId);
-  const sessionDir = path4.join(outputDir, sessionId);
-  const snapshotPath = path4.join(sessionDir, `turn-${gameTurn}-player-${localPlayerId}-${exportId}.snapshot.json`);
-  const latestPath = path4.join(outputDir, "latest.json");
-  const manifestPath = path4.join(outputDir, "latest-manifest.json");
+  const sessionDir = path5.join(outputDir, sessionId);
+  const snapshotPath = path5.join(sessionDir, `turn-${gameTurn}-player-${localPlayerId}-${exportId}.snapshot.json`);
+  const latestPath = path5.join(outputDir, "latest.json");
+  const manifestPath = path5.join(outputDir, "latest-manifest.json");
   const jsonText = `${JSON.stringify(snapshot, null, 2)}
 `;
-  const latestChecksumSha256 = createHash("sha256").update(Buffer.from(jsonText, "utf8")).digest("hex");
-  await mkdir2(sessionDir, { recursive: true });
-  await mkdir2(outputDir, { recursive: true });
+  const latestChecksumSha256 = createHash3("sha256").update(Buffer.from(jsonText, "utf8")).digest("hex");
+  await mkdir3(sessionDir, { recursive: true });
+  await mkdir3(outputDir, { recursive: true });
   await atomicWrite(snapshotPath, jsonText);
   await atomicWrite(latestPath, jsonText);
   await atomicWrite(
@@ -13623,8 +15490,8 @@ async function writeSnapshotOutputs(snapshot, outputDir, metadata) {
 }
 async function atomicWrite(targetPath, content) {
   const tempPath = `${targetPath}.${process.pid}.${Date.now()}.tmp`;
-  await writeFile3(tempPath, content, "utf8");
-  await rename(tempPath, targetPath);
+  await writeFile4(tempPath, content, "utf8");
+  await rename2(tempPath, targetPath);
 }
 function sanitizePathPart(value) {
   return value.replace(/[^a-zA-Z0-9._-]+/g, "_").replace(/^[._]+|[._]+$/g, "") || "unknown";
@@ -13634,7 +15501,7 @@ function sanitizePathPart(value) {
 async function runBridgeOnce(options2) {
   let diagnostics;
   try {
-    const logContent = await readFile2(options2.inputLog, "utf8");
+    const logContent = await readFile4(options2.inputLog, "utf8");
     diagnostics = diagnoseLogContent(logContent);
     if (options2.diagnoseOnly) {
       return {
@@ -13838,8 +15705,8 @@ print("${sentinel}")`);
         this.socket.off("error", onError);
         this.socket.off("close", onClose);
       };
-      const onData = (chunk2) => {
-        this.buffer = Buffer.concat([this.buffer, chunk2]);
+      const onData = (chunk) => {
+        this.buffer = Buffer.concat([this.buffer, chunk]);
         cleanup();
         resolve();
       };
@@ -14110,15 +15977,15 @@ function summarizeRefreshResult(result) {
 async function readCurrentExportId(snapshotDir) {
   try {
     const [manifestText, latestText] = await Promise.all([
-      readFile3(`${snapshotDir}/latest-manifest.json`, "utf8"),
-      readFile3(`${snapshotDir}/latest.json`, "utf8")
+      readFile5(`${snapshotDir}/latest-manifest.json`, "utf8"),
+      readFile5(`${snapshotDir}/latest.json`, "utf8")
     ]);
     const manifest = JSON.parse(manifestText);
     const latest = JSON.parse(latestText);
     const exportId = typeof manifest.exportId === "string" ? manifest.exportId : void 0;
     if (!exportId || latest.source?.exportId !== exportId) return void 0;
     if (typeof manifest.checksumSha256 === "string") {
-      const checksum = createHash2("sha256").update(Buffer.from(latestText, "utf8")).digest("hex");
+      const checksum = createHash4("sha256").update(Buffer.from(latestText, "utf8")).digest("hex");
       if (checksum !== manifest.checksumSha256) return void 0;
     }
     return exportId;
@@ -14161,16 +16028,16 @@ async function runCopilotContext(options2 = {}) {
     question: options2.question,
     requiredModules: modules
   });
-  await mkdir4(paths.snapshotDir, { recursive: true });
+  await mkdir5(paths.snapshotDir, { recursive: true });
   const refresh = await runCopilotRefresh(paths, options2);
   if (refresh.attempted && !refresh.ok) {
     const status = noCompletedExport(refreshText(refresh)) ? "needs-game-refresh" : "runtime-error";
     return incomplete(status, options2.question, modules, refresh, [refreshText(refresh)], refreshActions(status, refresh, paths));
   }
-  const latestPath = path5.join(paths.snapshotDir, "latest.json");
+  const latestPath = path6.join(paths.snapshotDir, "latest.json");
   let snapshotText = "";
   try {
-    snapshotText = await readFile4(latestPath, "utf8");
+    snapshotText = await readFile6(latestPath, "utf8");
   } catch {
     return incomplete(
       "needs-game-refresh",
@@ -14238,7 +16105,7 @@ async function runCopilotContext(options2 = {}) {
   let mapViews;
   if (mapSpecs.length > 0) {
     const exportId = text4(snapshot.source?.exportId) ?? "current";
-    const built = await buildMapViews(snapshot, mapSpecs, path5.join(paths.snapshotDir, "map-views", exportId.replace(/[^\w.-]+/g, "_")));
+    const built = await buildMapViews(snapshot, mapSpecs, path6.join(paths.snapshotDir, "map-views", exportId.replace(/[^\w.-]+/g, "_")));
     mapViews = built.views;
     gaps.push(...built.gaps.map((effect) => ({ kind: "partial", subject: "map", effect })));
   }
@@ -14246,14 +16113,14 @@ async function runCopilotContext(options2 = {}) {
   const warnings = [...manifest.warnings];
   if (options2.raw) {
     const exportId = (text4(snapshot.source?.exportId) ?? "current").replace(/[^\w.-]+/g, "_");
-    const rawPath = path5.join(paths.snapshotDir, "raw", `${exportId}.json`);
-    await mkdir4(path5.dirname(rawPath), { recursive: true });
-    await writeFile4(rawPath, snapshotText, "utf8");
+    const rawPath = path6.join(paths.snapshotDir, "raw", `${exportId}.json`);
+    await mkdir5(path6.dirname(rawPath), { recursive: true });
+    await writeFile5(rawPath, snapshotText, "utf8");
     artifacts = { raw: { path: rawPath } };
   }
   if (options2.renderMapPath) {
     try {
-      await mkdir4(path5.dirname(options2.renderMapPath), { recursive: true });
+      await mkdir5(path6.dirname(options2.renderMapPath), { recursive: true });
       const rendered = await renderSnapshotMapToFile(latestPath, options2.renderMapPath);
       artifacts = { ...artifacts, visibleMap: { path: options2.renderMapPath, tiles: rendered.counts.tiles } };
     } catch (error) {
@@ -14326,10 +16193,10 @@ function incompatibleCompat(snapshot) {
   return void 0;
 }
 async function readManifest(snapshotDir, snapshotText, snapshot) {
-  const manifestPath = path5.join(snapshotDir, "latest-manifest.json");
+  const manifestPath = path6.join(snapshotDir, "latest-manifest.json");
   let manifestText = "";
   try {
-    manifestText = await readFile4(manifestPath, "utf8");
+    manifestText = await readFile6(manifestPath, "utf8");
   } catch {
     return { issues: [], warnings: ["\u6CA1\u6709\u627E\u5230 latest-manifest.json\uFF1B\u7EE7\u7EED\u4F7F\u7528\u8FD9\u6B21\u5BFC\u51FA\u3002"] };
   }
@@ -14340,7 +16207,7 @@ async function readManifest(snapshotDir, snapshotText, snapshot) {
     return { issues: [`latest-manifest.json \u4E0D\u662F\u6709\u6548 JSON\uFF1A${error.message}`], warnings: [] };
   }
   const issues = [];
-  const checksum = createHash3("sha256").update(Buffer.from(snapshotText, "utf8")).digest("hex");
+  const checksum = createHash5("sha256").update(Buffer.from(snapshotText, "utf8")).digest("hex");
   if (manifest.checksumScope !== "latest-json-file") issues.push("latest-manifest.json \u7684 checksumScope \u4E0D\u662F latest-json-file\u3002");
   if (manifest.checksumSha256 !== checksum) issues.push("latest-manifest.json checksumSha256 \u4E0E latest.json \u5185\u5BB9\u4E0D\u4E00\u81F4\u3002");
   if (typeof manifest.exportId === "string" && text4(snapshot.source?.exportId) && manifest.exportId !== snapshot.source.exportId) {

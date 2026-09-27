@@ -80,6 +80,56 @@ export function runFairnessChecks(snapshot: unknown): FairnessIssue[] {
 
   const visibleMap = asRecord(root.visibleMap);
   const tiles = Array.isArray(visibleMap?.tiles) ? visibleMap.tiles : [];
+  const mapKnowledge = asRecord(asRecord(root.extensions)?.mapKnowledge);
+  if (mapKnowledge) {
+    const session = asRecord(root.session);
+    if (mapKnowledge.sessionId !== session?.sessionId || mapKnowledge.localPlayerId !== localPlayerId) {
+      issues.push({ path: "$.extensions.mapKnowledge", message: "map observations must belong to this player and load session" });
+    }
+    const current = new Map<string, ReturnType<typeof asRecord>>(tiles.map((t) => { const r = asRecord(t); return [`${r?.x},${r?.y}`, r] as const; }));
+    const seen = new Set<string>();
+    const records = Array.isArray(mapKnowledge.tiles) ? mapKnowledge.tiles : [];
+    for (const [index, item] of records.entries()) {
+      const row = asRecord(item);
+      const key = `${row?.x},${row?.y}`;
+      const tile = current.get(key);
+      const at = `$.extensions.mapKnowledge.tiles[${index}]`;
+      if (!tile || tile.revealed !== true || seen.has(key)) {
+        issues.push({ path: at, message: "observation records must uniquely match exported revealed tiles" });
+      }
+      seen.add(key);
+      const status = asRecord(row?.fieldStatus);
+      if (tile?.visibleNow !== true && status && Object.keys(status).length > 0) {
+        issues.push({ path: `${at}.fieldStatus`, message: "fog must not expose current field availability" });
+      }
+      for (const [field, state] of Object.entries(status ?? {})) {
+        if (state === "empty" && tile?.[field] !== undefined) {
+          issues.push({ path: `${at}.fieldStatus.${field}`, message: "empty field must not also carry a value" });
+        }
+      }
+      const observation = asRecord(row?.lastObserved);
+      if (!observation) continue;
+      const facts = asRecord(observation.facts);
+      if (tile?.visibleNow === true || facts?.x !== row?.x || facts?.y !== row?.y || facts?.visibleNow !== true || facts?.revealed !== true || facts?.visibility !== "visible-now") {
+        issues.push({ path: `${at}.lastObserved`, message: "historical facts must describe an earlier visible observation of this fog tile" });
+      }
+      if (typeof observation.observedTurn !== "number" || observation.observedTurn > Number(session?.gameTurn)) {
+        issues.push({ path: `${at}.lastObserved.observedTurn`, message: "observation cannot come from a future turn" });
+      }
+      if (typeof observation.observedAt === "string" && typeof root.exportedAt === "string" && Date.parse(observation.observedAt) > Date.parse(root.exportedAt)) {
+        issues.push({ path: `${at}.lastObserved.observedAt`, message: "observation cannot be newer than the export" });
+      }
+      for (const [field, state] of Object.entries(asRecord(observation.fieldStatus) ?? {})) {
+        if ((state === "empty" && facts?.[field] !== undefined) || (state === "known" && facts?.[field] === undefined)) {
+          issues.push({path: `${at}.lastObserved.fieldStatus.${field}`,message: "historical field availability must match observed facts"});
+        }
+      }
+      if (facts && "unitIds" in facts) issues.push({ path: `${at}.lastObserved.facts`, message: "unit state must not be carried into fog" });
+      if (facts?.resourceAmount !== undefined && typeof facts?.resourceType !== "string") {
+        issues.push({ path: `${at}.lastObserved.facts.resourceAmount`, message: "historical resource amount requires an identified type" });
+      }
+    }
+  }
   for (const [index, value] of tiles.entries()) {
     const tile = asRecord(value);
     if (!tile) {

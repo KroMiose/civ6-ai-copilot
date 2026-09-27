@@ -2,7 +2,7 @@
 -- This file must stay read-only with respect to gameplay state. It only reads UI-visible data and exports chunks.
 
 local MOD_ID = "civ6-ai-copilot"
-local MOD_VERSION = "0.3.7"
+local MOD_VERSION = "0.3.8"
 local COMPAT_VERSION = "0.3"
 local SCHEMA_VERSION = "0.3.0"
 local PROTOCOL_VERSION = "0.3.0"
@@ -96,7 +96,6 @@ local ICON_PREVIEW_CANDIDATE_GROUPS = {
 }
 local AUTO_SYNC_MIN_SECONDS = 2
 local AUTO_SYNC_DELAY_SECONDS = 1
-local VISIBLE_MAP_TILE_LIMIT = 1024
 local VISIBLE_MAP_PLOTS_PER_FRAME = 96
 local SNAPSHOT_CHUNKS_PER_FRAME = 64
 local RAW_BYTES_PER_CHUNK = math.floor(CHUNK_SIZE / 4) * 3
@@ -145,6 +144,24 @@ local function safeCall(fn, fallback)
     return unpackValues(values)
   end
   return fallback
+end
+
+if type(Civ6CopilotConfig) ~= "table" and type(include) == "function" then
+  pcall(include, "civ6_ai_copilot_config")
+end
+
+local function resolveMapTileLimit(width, height)
+  if type(width) ~= "number" or type(height) ~= "number"
+      or width <= 0 or height <= 0 then
+    return nil
+  end
+  local totalTiles = width * height
+  local configured = type(Civ6CopilotConfig) == "table" and Civ6CopilotConfig.mapTileLimit or nil
+  if type(configured) ~= "number" or configured ~= configured or configured == math.huge
+      or configured <= 0 or configured ~= math.floor(configured) then
+    return totalTiles
+  end
+  return math.min(configured, totalTiles)
 end
 
 local decisionDataLoadError = nil
@@ -1140,11 +1157,13 @@ end
 local function plotIndexedType(plot, methodName, tableName, typeField)
   local index = safeCall(function()
     if plot == nil or plot[methodName] == nil then
-      return -1
+      return nil
     end
     return plot[methodName](plot)
-  end, -1)
-  return gameInfoTypeNameByIndex(tableName, typeField, index)
+  end, nil)
+  if index == -1 then return nil, "empty" end
+  local typeName = gameInfoTypeNameByIndex(tableName, typeField, index)
+  return typeName, typeName ~= nil and "known" or "unknown"
 end
 
 local function plotOptionalBoolean(plot, methodName)
@@ -1243,7 +1262,7 @@ local function plotYields(plot)
         local amount = safeCall(function()
           return plot:GetYield(row.Index)
         end, nil)
-        if type(amount) == "number" and amount ~= 0 then
+        if type(amount) == "number" and amount == amount and math.abs(amount) ~= math.huge then
           yields[row.YieldType] = amount
           hasYield = true
         end
@@ -1257,7 +1276,8 @@ local function plotYields(plot)
   return nil
 end
 
-local function enrichTilePlanningFields(tile, plot)
+local function enrichTilePlanningFields(tile, plot, fieldStatus)
+  fieldStatus = fieldStatus or {}
   setOptionalBoolean(tile, "isWater", plot, "IsWater")
   setOptionalBoolean(tile, "isLake", plot, "IsLake")
   setOptionalBoolean(tile, "isCoastalLand", plot, "IsCoastalLand")
@@ -1285,17 +1305,20 @@ local function enrichTilePlanningFields(tile, plot)
     tile.appeal = appeal
   end
 
-  local improvementType = plotIndexedType(plot, "GetImprovementType", "Improvements", "ImprovementType")
+  local improvementType, improvementStatus = plotIndexedType(plot, "GetImprovementType", "Improvements", "ImprovementType")
+  fieldStatus.improvementType = improvementStatus
   if improvementType ~= nil then
     tile.improvementType = improvementType
   end
 
-  local routeType = plotIndexedType(plot, "GetRouteType", "Routes", "RouteType")
+  local routeType, routeStatus = plotIndexedType(plot, "GetRouteType", "Routes", "RouteType")
+  fieldStatus.routeType = routeStatus
   if routeType ~= nil then
     tile.routeType = routeType
   end
 
-  local districtType = plotIndexedType(plot, "GetDistrictType", "Districts", "DistrictType")
+  local districtType, districtStatus = plotIndexedType(plot, "GetDistrictType", "Districts", "DistrictType")
+  fieldStatus.districtType = districtStatus
   if districtType ~= nil then
     tile.districtType = districtType
   end
@@ -1314,7 +1337,9 @@ end
 local function visiblePlotResourceType(plot, playerResources)
   local resourceIndex = safeCall(function()
     return plot and plot:GetResourceType()
-  end, -1)
+  end, nil)
+  -- An absent resource and a resource hidden by technology must be indistinguishable.
+  if resourceIndex == -1 then return nil, "unknown" end
   if type(resourceIndex) ~= "number" or resourceIndex < 0 or GameInfo == nil or GameInfo.Resources == nil then
     return nil
   end
@@ -1335,10 +1360,28 @@ local function visiblePlotResourceType(plot, playerResources)
     return playerResources:IsResourceVisible(resourceHash)
   end, false)
   if isVisible == true then
-    return resourceRow.ResourceType
+    return resourceRow.ResourceType, "known"
   end
 
-  return nil
+  return nil, "unknown"
+end
+
+-- Last observations are local to this UI load and local player. Unit states are never remembered.
+local mapMemory = { playerId = nil, turn = nil, tiles = {} }
+local function copyMapValue(value)
+  if type(value) ~= "table" then return value end
+  local result = {}
+  if jsonKinds[value] == "array" then result = jsonArray(result) end
+  if jsonKinds[value] == "object" then result = jsonObject(result) end
+  for k, v in pairs(value) do result[k] = copyMapValue(v) end
+  return result
+end
+local function observedTileFacts(tile)
+  local facts = jsonObject({})
+  for k, v in pairs(tile) do
+    if k ~= "unitIds" then facts[k] = copyMapValue(v) end
+  end
+  return facts
 end
 
 local function ownAnchorPositions(localPlayerId)
@@ -1364,6 +1407,11 @@ local function ownAnchorPositions(localPlayerId)
 end
 
 local function createVisibleMapCollector(localPlayerId)
+  local observationTurn = safeCall(function() return Game.GetCurrentGameTurn() end, 0)
+  if mapMemory.playerId ~= localPlayerId or (mapMemory.turn and observationTurn < mapMemory.turn) then
+    mapMemory.tiles = {}
+  end
+  mapMemory.playerId, mapMemory.turn = localPlayerId, observationTurn
   local collector = {
     tiles = jsonArray({}),
     visibleForeignUnits = jsonArray({}),
@@ -1387,7 +1435,11 @@ local function createVisibleMapCollector(localPlayerId)
     localPlayerId = localPlayerId,
     worldCities = jsonArray({}),
     worldResources = jsonArray({}),
-    worldIndexTruncated = false
+    worldIndexTruncated = false,
+    knowledgeTiles = jsonArray({}),
+    pendingObservations = {},
+    observationTurn = observationTurn,
+    observationTime = nowUtc()
   }
 
   collector.visibility = safeCall(function()
@@ -1409,6 +1461,9 @@ local function createVisibleMapCollector(localPlayerId)
   end, 0)
   collector.width = collector.width or 0
   collector.height = collector.height or 0
+  collector.tileLimit = resolveMapTileLimit(collector.width, collector.height)
+  collector.wrapX = safeCall(function() return Map.IsWrapX() end, nil)
+  collector.wrapY = safeCall(function() return Map.IsWrapY() end, nil)
 
   for _, anchor in ipairs(collector.anchors) do
     for dy = -3, 3 do
@@ -1423,6 +1478,15 @@ local function createVisibleMapCollector(localPlayerId)
   end
 
   function collector:result()
+    if self.done and mapMemory.playerId == self.localPlayerId and mapMemory.turn == self.observationTurn then
+      for coordinate, observation in pairs(self.pendingObservations) do mapMemory.tiles[coordinate] = observation end
+    end
+    local knowledge = {
+      sessionId = SESSION_ID, localPlayerId = self.localPlayerId,
+      width = self.width, height = self.height, tiles = self.knowledgeTiles
+    }
+    if type(self.wrapX) == "boolean" then knowledge.wrapX = self.wrapX end
+    if type(self.wrapY) == "boolean" then knowledge.wrapY = self.wrapY end
     local confidence = (self.visibility and Map and self.width > 0) and "confirmed" or "low"
     if self.foreignUnitVisibilityUnverified then confidence = "low" end
     return {
@@ -1431,7 +1495,7 @@ local function createVisibleMapCollector(localPlayerId)
       confidence = confidence,
       scope = "player-visible-revealed",
       truncated = self.truncated,
-      tileLimit = VISIBLE_MAP_TILE_LIMIT,
+      tileLimit = self.tileLimit,
       revealedTileCount = self.revealedTileCount,
       bounds = self.bounds,
       tiles = self.tiles,
@@ -1440,7 +1504,7 @@ local function createVisibleMapCollector(localPlayerId)
         resources = self.worldResources,
         truncated = self.worldIndexTruncated
       }
-    }, self.visibleForeignUnits, self.foreignUnitVisibilityUnverified
+    }, self.visibleForeignUnits, self.foreignUnitVisibilityUnverified, knowledge
   end
 
   function collector:progress()
@@ -1497,7 +1561,7 @@ local function createVisibleMapCollector(localPlayerId)
     end)
     local function addBucket(bucket)
       for _, coord in ipairs(bucket) do
-        if #self.selectedCoords >= VISIBLE_MAP_TILE_LIMIT then
+        if #self.selectedCoords >= self.tileLimit then
           return false
         end
         table.insert(self.selectedCoords, coord)
@@ -1537,7 +1601,7 @@ local function createVisibleMapCollector(localPlayerId)
 
   function collector:step(maxPlots)
     if self.done then return true end
-    if not self.visibility or not Map or self.width == 0 then
+    if not self.visibility or not Map or not self.tileLimit then
       self.done = true
       return true
     end
@@ -1590,19 +1654,27 @@ local function createVisibleMapCollector(localPlayerId)
         revealed = true,
         visibleNow = coord.visibleNow
       }
+      local coordinate = tostring(coord.x) .. "," .. tostring(coord.y)
+      local fieldStatus = jsonObject({})
+      local knowledgeTile = { x = coord.x, y = coord.y, fieldStatus = fieldStatus }
       if coord.visibleNow then
         local plot = safeCall(function() return Map.GetPlot(coord.x, coord.y) end, nil)
         if plot then
           local ownerPlayerId = safeCall(function() return plot:GetOwner() end, nil)
           if type(ownerPlayerId) == "number" and ownerPlayerId >= 0 then
             tile.ownerPlayerId = ownerPlayerId
+            fieldStatus.ownerPlayerId = "known"
+          elseif ownerPlayerId == -1 then
+            fieldStatus.ownerPlayerId = "empty"
           end
           local terrainType = plotTerrainType(plot)
           if terrainType ~= nil then tile.terrainType = terrainType end
-          local featureType = plotFeatureType(plot)
+          local featureType, featureStatus = plotIndexedType(plot, "GetFeatureType", "Features", "FeatureType")
+          fieldStatus.featureType = featureStatus
           if featureType ~= nil then tile.featureType = featureType end
 
-          local visibleResourceType = visiblePlotResourceType(plot, self.playerResources)
+          local visibleResourceType, resourceStatus = visiblePlotResourceType(plot, self.playerResources)
+          fieldStatus.resourceType = resourceStatus or "unknown"
           if visibleResourceType ~= nil then
             tile.resourceType = visibleResourceType
             local resourceAmount = plotOptionalNumber(plot, "GetResourceCount")
@@ -1610,7 +1682,7 @@ local function createVisibleMapCollector(localPlayerId)
               tile.resourceAmount = resourceAmount
             end
           end
-          enrichTilePlanningFields(tile, plot)
+          enrichTilePlanningFields(tile, plot, fieldStatus)
           self:noteWorldIndex(plot, coord.x, coord.y)
 
           local unitIds, tileForeignUnits, unverified = collectUnitsInVisiblePlot(
@@ -1619,10 +1691,17 @@ local function createVisibleMapCollector(localPlayerId)
           self.foreignUnitVisibilityUnverified = self.foreignUnitVisibilityUnverified or unverified
           if #unitIds > 0 then tile.unitIds = unitIds end
           appendMissingUnits(self.visibleForeignUnits, tileForeignUnits)
+          self.pendingObservations[coordinate] = {
+            observedTurn = self.observationTurn, observedAt = nowUtc(),
+            facts = observedTileFacts(tile), fieldStatus = copyMapValue(fieldStatus)
+          }
         end
+      else
+        knowledgeTile.lastObserved = mapMemory.tiles[coordinate]
       end
       self:updateBounds(coord.x, coord.y)
       table.insert(self.tiles, tile)
+      table.insert(self.knowledgeTiles, knowledgeTile)
       self.detailIndex = self.detailIndex + 1
       processed = processed + 1
     end
@@ -2137,13 +2216,14 @@ local function withCoreModules(extraModules)
 end
 
 local function collectEmptyVisibleMap()
+  local width, height = safeCall(function() return Map.GetGridSize() end, nil)
   return {
     source = "inferred",
     visibility = "player-visible",
     confidence = "low",
     scope = "player-visible-revealed",
     truncated = false,
-    tileLimit = VISIBLE_MAP_TILE_LIMIT,
+    tileLimit = resolveMapTileLimit(width, height),
     revealedTileCount = 0,
     tiles = jsonArray({})
   }
@@ -2247,12 +2327,14 @@ local function collectSnapshot(exportType, modules, options)
   local units = includeUnits and collectUnits(localPlayerId) or jsonArray({})
   local visibleMap = collectEmptyVisibleMap()
   local visibleForeignUnits = jsonArray({})
+  local mapKnowledge = nil
   if includeVisibleMap then
     if options.deferVisibleMap then
       visibleMap = options.visibleMap or collectEmptyVisibleMap()
       visibleForeignUnits = options.visibleForeignUnits or jsonArray({})
     else
-      visibleMap, visibleForeignUnits = collectVisibleMap(localPlayerId)
+      local ignoredMapVerification
+      visibleMap, visibleForeignUnits, ignoredMapVerification, mapKnowledge = collectVisibleMap(localPlayerId)
     end
   end
   if includeUnits then
@@ -2298,6 +2380,7 @@ local function collectSnapshot(exportType, modules, options)
     cities = includeCities and collectCities(localPlayerId) or jsonArray({}),
     units = units,
     visibleMap = visibleMap,
+    extensions = mapKnowledge and { mapKnowledge = mapKnowledge } or nil,
     techs = includeTechs and collectProgression("techs", localPlayerId) or collectEmptyProgression("UNKNOWN_TECH"),
     civics = includeCivics and collectProgression("civics", localPlayerId) or collectEmptyProgression("UNKNOWN_CIVIC"),
     government = includeGovernment and collectGovernment(localPlayerId) or collectEmptyGovernment(),
@@ -2335,11 +2418,16 @@ local function mergeCapturedModules(snapshot, unitsScope)
   if captureCache.playerId ~= playerId or (captureCache.gameTurn and turn < captureCache.gameTurn) then
     captureCache.payloads = {}
     captureCache.moduleStatus = {}
+    captureCache.mapKnowledge = nil
   elseif captureCache.gameTurn ~= turn then
     captureCache.payloads = {}
+    captureCache.mapKnowledge = nil
   end
   captureCache.playerId, captureCache.gameTurn = playerId, turn
   local capturedAt = nowUtc()
+  if hasModule(snapshot.modules, "visibleMap") then
+    captureCache.mapKnowledge = snapshot.extensions and snapshot.extensions.mapKnowledge or nil
+  end
   for _, moduleName in ipairs(snapshot.modules) do
     local status = { capturedTurn = turn, capturedAt = snapshot.exportedAt, exportId = snapshot.source.exportId }
     if moduleName == "visibleMap" then status.capturedAt = capturedAt end
@@ -2359,6 +2447,10 @@ local function mergeCapturedModules(snapshot, unitsScope)
     end
   end
   table.sort(snapshot.modules)
+  if hasModule(snapshot.modules, "visibleMap") and captureCache.mapKnowledge then
+    snapshot.extensions = snapshot.extensions or {}
+    snapshot.extensions.mapKnowledge = captureCache.mapKnowledge
+  end
   snapshot.exportedAt = capturedAt
   return snapshot
 end
@@ -2545,9 +2637,10 @@ local function stepActiveSyncJob()
     local done = job.mapCollector:step(VISIBLE_MAP_PLOTS_PER_FRAME)
     setSyncProgress(lookupText("LOC_CIV6_AI_COPILOT_STATUS_UPDATING_MAP"))
     if done then
-      local visibleMap, visibleForeignUnits, unverified = job.mapCollector:result()
+      local visibleMap, visibleForeignUnits, unverified, mapKnowledge = job.mapCollector:result()
       job.unitsScope = unverified and "own-only" or "own-and-visible"
       job.snapshot.visibleMap = visibleMap
+      job.snapshot.extensions = { mapKnowledge = mapKnowledge }
       if hasModule(job.modules, "units") then
         appendMissingUnits(job.snapshot.units, visibleForeignUnits)
       end

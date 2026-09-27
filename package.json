@@ -1,6 +1,6 @@
 {
   "name": "civ6-ai-copilot",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "private": true,
   "description": "Civilization VI player-visible information bridge, desktop tools, and AI copilot skill.",
   "type": "module",
@@ -65,6 +65,7 @@
     "verify": "npm run build && npm run typecheck && npm test && npm run privacy:check && npm audit --audit-level=moderate"
   },
   "dependencies": {
+    "@resvg/resvg-wasm": "2.6.2",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
     "commander": "^12.1.0"

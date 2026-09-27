@@ -45,7 +45,7 @@ bridge 拒绝：版本不匹配、不完整 BEGIN/END、exportId 不匹配、非
 
 ## 地图与公平边界
 
-visibleMap.scope 为 player-visible-revealed。1024 个地块上限保留；选择优先考虑当前视野与己方单位/城市附近，详细 Plot getter 仅对入选且当前可见地块执行，bounds 依据实际导出地块。truncated=true 表示采样不完整，不能作全图安全结论。
+visibleMap.scope 为 player-visible-revealed。地图上限从 `ui/civ6_ai_copilot_config.lua` 的 `Civ6CopilotConfig.mapTileLimit` 读取；默认 `0` 使用当前地图宽×高，正整数指定采集上限并限制在地图总格数以内。缺失、负值、非整数或非法配置回退到地图总格数。每次采集开始时固定生效上限，写入 `visibleMap.tileLimit`；地图尺寸不可用时省略该字段。默认导出全部已揭示地块，仍按 96 格每帧处理；指定较小上限时继续优先保留当前视野与己方单位/城市附近。详细 Plot getter 仅对入选且当前可见地块执行，bounds 依据实际导出地块。truncated=true 表示此次采样受配置上限限制。
 
 本协议的迷雾策略保守：revealed=true 且 visibleNow=false 只输出坐标和元数据，不从当前 Plot 读取地形、地貌、所有权、改良、路线、区域、资源、吸引力、产出或通行状态。地形/地貌也可能因灾害、砍树或玩法变化而改变；未来若加入历史记忆，必须存储真实观测时间，不能拿当前 getter 冒充历史记忆。
 
@@ -72,3 +72,9 @@ npm run bridge -- --input-log "<Lua.log>" --output-dir "<snapshot-dir>" --watch
 npm run tuner-bridge -- --output-dir "<snapshot-dir>" --state civ6_ai_copilot
 npm run copilot -- --intent war --clean
 ```
+
+## 0.3.8 可选地图观测扩展
+
+`extensions.mapKnowledge` 在兼容版本 0.3 下增加已观测地图记忆：载入/玩家标识、网格大小、环绕方式和逐格 `fieldStatus`；迷雾格可以附 `lastObserved`（观测回合、时间、facts 与状态）。当前迷雾地块仍只导出坐标和可见性，历史放在单独字段，避免混同当前状态。历史不含单位 ID，读取失败的字段保持未知，读取成功的零产出保留 0。Schema 与公平校验分别检查字段形状、玩家/载入归属、时间边界和单位隔离。重新载入、回退回合或更换玩家会清空记忆。
+
+桌面 `--map` 输出按层和页编号的 SVG、同源 PNG、精确 JSON。各文件关联同一个 exportId、sessionId、gameTurn 和 localPlayerId；JSON 包含完整格子、同格单位、城市字段、图标来源及 SHA-256。图标只在运行时按公开游戏类型下载，Skill 包不分发 Firaxis 图像。

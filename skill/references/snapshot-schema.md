@@ -120,3 +120,13 @@
 让 AI 困惑、使用不顺手、调用低效或稳定欠佳的 skill 表现都是质量缺陷。典型表现包括：按钮/模块名称不一致、信息不足时不给具体战情简报动作、忽略 `modules`/`confidence`/`visibility`、绕过标准入口去搜索旧 snapshot 或旧 handoff、默认要求完整战情简报、把未知地图或低置信度推断说成事实。
 
 维护时先修 skill/reference/CLI 诊断文案；能稳定防回归的再加窄测试。不要为普通文案变化堆宽泛测试。
+
+## 地图观测与图组（0.3.8）
+
+`extensions.mapKnowledge` 是 0.3 协议的可选扩展，包含 `sessionId`、`localPlayerId`、网格 `width/height`、可用时的 `wrapX/wrapY`，以及逐格观测状态。只有与当前载入、玩家相符的历史才能使用。
+
+- 当前视野仍读取 `visibleMap.tiles`。`fieldStatus` 中 `known/empty/unknown` 区分已知值、已确认空和未知。缺少状态同样表示未知。成功读取的零产出保留为数值 0。未识别到资源统一保持未知，不能据状态区分空格和科技隐藏资源。
+- 迷雾格不读取当前 Plot；`lastObserved` 来自本次载入内先前可见时保存的 `facts`，包含 `observedTurn/observedAt/fieldStatus`。图组会标为历史，事实可能已经改变。
+- 历史记录不含 `unitIds`，不能由迷雾历史推断当前单位。回退回合、切换玩家或重新载入会清空记忆。
+- 地图默认上限等于地图宽×高，只导出本地玩家已揭示地块。`Civ6CopilotConfig.mapTileLimit` 正整数可以设置更小上限；0 使用地图总格数。
+- `mapViews[].dataPath` 保存本页完整数据和 `identity`，与 PNG、SVG 一一对应。对齐页的 `yields` 与 `operations` 使用同一组格子。缺图标会有名称缩写和来源缺口；缺图标不等于游戏事实未知。

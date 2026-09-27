@@ -11,13 +11,14 @@ const exports = ["collectSnapshot", "mergeCapturedModules", "withCoreModules", "
 async function runLua(body: string): Promise<string> {
   const source = await readFile("mod/ui/civ6_ai_copilot.lua", "utf8");
   const mocks = await readFile("tests/fixtures/mod-runtime-mocks.lua", "utf8");
+  const config = await readFile("mod/ui/civ6_ai_copilot_config.lua", "utf8");
   const testable = source.replace(/initialize\(\)\s*$/, `return { ${exports.map((name) => `${name} = ${name}`).join(", ")} }`);
   assert.notEqual(testable, source);
   const dir = await mkdtemp(path.join(os.tmpdir(), "copilot-lua-test-"));
   try {
     const script = path.join(dir, "test.lua");
-    await writeFile(script, `${mocks}\nlocal function loadMod()\n${testable}\nend\nlocal api = loadMod()\n${body}\nprint("LUA_TEST_OK")\n`);
-    const output = execFileSync(process.execPath, ["node_modules/fengari-node-cli/src/lua-cli.js", script], { encoding: "utf8", timeout: 30000 });
+    await writeFile(script, `${mocks}\nfunction include(name) if name == "civ6_ai_copilot_config" then\n${config}\nend end\nlocal function loadMod()\n${testable}\nend\nlocal api = loadMod()\n${body}\nprint("LUA_TEST_OK")\n`);
+    const output = execFileSync(process.execPath, ["node_modules/fengari-node-cli/src/lua-cli.js", script], { encoding: "utf8", timeout: 30000, maxBuffer: 16 * 1024 * 1024 });
     // Fengari can return exit 0 after a Lua assertion failure; require our end marker.
     assert.match(output, /LUA_TEST_OK/);
     return output;
@@ -26,6 +27,7 @@ async function runLua(body: string): Promise<string> {
 
 test("Lua Huge-map selection prioritizes distant visible front, never reads fog or hidden-resource quantity", async () => {
   const output = await runLua(`
+Civ6CopilotConfig.mapTileLimit = 1024
 local collector = api.createVisibleMapCollector(0)
 while not collector:step(96) do end
 local map, units, unverified = collector:result()
@@ -60,6 +62,46 @@ print("SNAPSHOT " .. api.jsonEncode(snapshot))
   const snapshot = JSON.parse(output.split(/\r?\n/).find((line) => line.startsWith("SNAPSHOT "))!.slice(9));
   const validation = await validateSnapshotObject(snapshot);
   assert.equal(validation.ok, true, JSON.stringify(validation));
+});
+
+test("Lua default map limit covers every revealed tile on a Huge map across frames", async () => {
+  await runLua(`
+assert(Civ6CopilotConfig.mapTileLimit == 0)
+local collector = api.createVisibleMapCollector(0)
+assert(not collector:step(96) and collector.scanIndex == 96)
+while not collector:step(96) do end
+local map, units = collector:result()
+assert(map.tileLimit == 130 * 80)
+assert(#map.tiles == 10399 and map.revealedTileCount == 10399 and not map.truncated)
+assert(plotReads == 12 and forbiddenPlotReads == 0 and #units == 1)
+for _, tile in ipairs(map.tiles) do assert(not (tile.x == 0 and tile.y == 0)) end
+`);
+});
+
+test("Lua map limit configuration is captured per export, clamps to map size, and falls back for invalid values", async () => {
+  await runLua(`
+Civ6CopilotConfig.mapTileLimit = 6
+local small = api.createVisibleMapCollector(0)
+Civ6CopilotConfig.mapTileLimit = 20000
+while not small:step(96) do end
+local capped = small:result()
+assert(capped.tileLimit == 6 and #capped.tiles == 6 and capped.truncated)
+for _, tile in ipairs(capped.tiles) do assert(tile.visibleNow) end
+local nextCollector = api.createVisibleMapCollector(0)
+assert(nextCollector.tileLimit == 10400)
+for _, invalid in ipairs({0, -1, 1.5, "2048", false, math.huge, -math.huge, 0/0}) do
+  Civ6CopilotConfig.mapTileLimit = invalid
+  assert(api.createVisibleMapCollector(0).tileLimit == 10400)
+end
+Civ6CopilotConfig = nil
+assert(api.createVisibleMapCollector(0).tileLimit == 10400)
+Civ6CopilotConfig = { mapTileLimit = 2 }
+Map.GetGridSize = function() return 0, 0 end
+local unavailable = api.createVisibleMapCollector(0)
+assert(unavailable:step(96))
+local empty = unavailable:result()
+assert(#empty.tiles == 0 and empty.tileLimit == nil)
+`);
 });
 
 test("Lua rechecks visibility at detail time and fails closed without unit visibility API", async () => {
@@ -391,7 +433,9 @@ now = now + 1
   assert.equal(snapshot.modules.includes("trade"), true);
   assert.equal(snapshot.modules.includes("cityStates"), true);
   assert.equal(snapshot.moduleStatus.visibleMap.capturedTurn, snapshot.session.gameTurn);
-  assert.equal(snapshot.visibleMap.tileLimit, 1024);
+  assert.equal(snapshot.visibleMap.tileLimit, 130 * 80);
+  assert.equal(snapshot.visibleMap.tiles.length, 10399);
+  assert.equal(snapshot.visibleMap.truncated, false);
   assert.ok(output.includes('"mode":"full"'));
   assert.ok(output.includes('"trigger":"auto-turn"'));
   assert.equal((output.match(/CIV6_AI_COPILOT_SNAPSHOT_BEGIN/g) ?? []).length, 1);
@@ -455,5 +499,74 @@ api.toggleAutoSync()
 assert(updateCallback == nil)
 api.onCopilotUpdate()
 assert(plotReads == 0)
+`);
+});
+
+test("Lua remembers visible terrain in fog, retains zero yields, and clears memory on rollback/player switch", async () => {
+  const output = await runLua(`
+Map.GetGridSize = function() return 4, 3 end
+visibility.IsVisible = function(_, x, y) return x == 1 and y == 1 end
+resourceVisible = true
+local originalGetPlot = Map.GetPlot
+Map.GetPlot = function(x, y)
+  local p = originalGetPlot(x, y)
+  p.GetYield = function(_, index) if index == 3 then error("unavailable") end; return index == 0 and 2 or 0 end
+  p.GetImprovementType = function() return -1 end
+  return p
+end
+local function collect(id)
+  local collector = api.createVisibleMapCollector(id)
+  while not collector:step(96) do end
+  return collector:result()
+end
+local first, _, _, firstKnowledge = collect(0)
+local observed
+for _, tile in ipairs(first.tiles) do if tile.x == 1 and tile.y == 1 then observed = tile end end
+assert(observed.yields.YIELD_PRODUCTION == 0 and observed.yields.YIELD_SCIENCE == nil)
+turn = turn + 1
+visibility.IsVisible = function() return false end
+local reads = plotReads
+local fog, units, _, knowledge = collect(0)
+assert(plotReads == reads and forbiddenPlotReads == 0 and #units == 0)
+local old
+for _, row in ipairs(knowledge.tiles) do if row.x == 1 and row.y == 1 then old = row.lastObserved end end
+assert(old and old.observedTurn == 42 and old.facts.yields.YIELD_PRODUCTION == 0)
+assert(old.facts.unitIds == nil and old.fieldStatus.improvementType == "empty")
+local snapshot = api.collectSnapshot("modules", api.withCoreModules({"visibleMap"}))
+api.mergeCapturedModules(snapshot, "own-and-visible")
+print("SNAPSHOT " .. api.jsonEncode(snapshot))
+turn = 41
+local _, _, _, rollback = collect(0)
+for _, row in ipairs(rollback.tiles) do assert(row.lastObserved == nil) end
+visibility.IsVisible = function(_, x, y) return x == 1 and y == 1 end
+collect(0)
+PlayersVisibility[1] = visibility
+visibility.IsVisible = function() return false end
+local _, _, _, switched = collect(1)
+for _, row in ipairs(switched.tiles) do assert(row.lastObserved == nil) end
+`);
+  const snapshot = JSON.parse(output.split(/\r?\n/).find(line=>line.startsWith("SNAPSHOT "))!.slice(9));
+  const validation=await validateSnapshotObject(snapshot);
+  assert.equal(validation.ok,true,JSON.stringify(validation));
+});
+
+test("Lua resource availability cannot distinguish empty plots from technology-hidden deposits",async()=>{
+ await runLua(`
+Map.GetGridSize = function() return 2, 1 end
+visibility.IsVisible = function() return true end
+resourceVisible = false
+local getPlot, resourceIndex = Map.GetPlot, 0
+Map.GetPlot = function(x,y) local p = getPlot(x,y); p.GetResourceType = function() return resourceIndex end; return p end
+local function readResource()
+ local collector = api.createVisibleMapCollector(0)
+ while not collector:step(96) do end
+ local map, _, _, knowledge = collector:result()
+ assert(map.tiles[1].resourceType == nil and map.tiles[1].resourceAmount == nil)
+ return knowledge.tiles[1].fieldStatus.resourceType
+end
+local hidden = readResource()
+resourceIndex = -1
+local empty = readResource()
+assert(hidden == "unknown" and empty == hidden and resourceCountReads == 0)
 `);
 });
